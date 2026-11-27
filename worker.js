@@ -213,13 +213,13 @@ const CHAT_HTML = `<!DOCTYPE html>
     }
     .input-wrap {
       background: var(--bg);
-      padding: 8px 14px 20px;
+      padding: 10px 14px 34px;
       flex-shrink: 0;
     }
     .tool-row {
       display: flex;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       overflow-x: auto;
       padding-bottom: 2px;
     }
@@ -249,6 +249,7 @@ const CHAT_HTML = `<!DOCTYPE html>
       display: flex;
       align-items: center;
       gap: 8px;
+      margin-bottom: 6px;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
     }
     input[type="text"] {
@@ -261,8 +262,8 @@ const CHAT_HTML = `<!DOCTYPE html>
       padding: 6px 4px;
     }
     button.send {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       background: var(--accent);
       color: #ffffff;
@@ -297,7 +298,7 @@ const CHAT_HTML = `<!DOCTYPE html>
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 18px 14px 28px;
+      padding: 18px 14px 38px;
       transition: right 0.22s ease;
     }
     aside.drawer.open { right: 0; }
@@ -378,7 +379,7 @@ const CHAT_HTML = `<!DOCTYPE html>
       grid-template-columns: 1fr 1fr;
       gap: 8px;
       padding-top: 12px;
-      margin-bottom: 10px;
+      margin-bottom: 22px;
       border-top: 1px solid var(--border);
     }
     .foot-btn {
@@ -386,7 +387,7 @@ const CHAT_HTML = `<!DOCTYPE html>
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 8px;
+      padding: 11px 8px;
       font-size: 13px;
       font-weight: bold;
       cursor: pointer;
@@ -531,6 +532,7 @@ const CHAT_HTML = `<!DOCTYPE html>
     let pendingFileSummary = "";
     let callActive = false;
     let recognition = null;
+    let startTouchY = 0;
 
     function loadSavedHistories() {
       const empty = { chat: [], translate: [], write: [], image: [], qa: [] };
@@ -591,6 +593,30 @@ const CHAT_HTML = `<!DOCTYPE html>
         setTimeout(goDown, 180);
       });
     }
+
+    chatEl.addEventListener("touchstart", (e) => {
+      if (e.touches && e.touches.length) {
+        startTouchY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    chatEl.addEventListener("touchmove", (e) => {
+      if (!e.touches || !e.touches.length) return;
+      const curY = e.touches[0].clientY;
+      const dy = curY - startTouchY;
+      if (dy > 0 && chatEl.scrollTop <= 0) {
+        e.preventDefault();
+      }
+      if (dy < 0 && chatEl.scrollTop + chatEl.clientHeight >= chatEl.scrollHeight - 1) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    document.addEventListener("touchmove", (e) => {
+      if (!chatEl.contains(e.target)) {
+        e.preventDefault();
+      }
+    }, { passive: false });
 
     function toggleDrawer(open) {
       drawerEl.classList.toggle("open", open);
@@ -1110,4 +1136,4 @@ export default {
       headers: { "Content-Type": "text/html; charset=utf-8" }
     });
   }
-}; 
+};
