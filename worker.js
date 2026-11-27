@@ -540,12 +540,13 @@ const CHAT_HTML = `<!DOCTYPE html>
         hasItem = true;
         const chip = document.createElement("div");
         chip.className = "attach-chip";
-        chip.innerHTML = '<span>🖼️ ' + pendingImage.name + '</span>';
+        const span = document.createElement("span");
+        span.textContent = "🖼️ " + pendingImage.name;
         const rm = document.createElement("button");
         rm.type = "button";
         rm.textContent = "×";
         rm.onclick = () => { pendingImage = null; renderAttachmentBar(); };
-        chip.appendChild(rm);
+        chip.append(span, rm);
         attachBarEl.appendChild(chip);
       }
 
@@ -553,12 +554,13 @@ const CHAT_HTML = `<!DOCTYPE html>
         hasItem = true;
         const chip = document.createElement("div");
         chip.className = "attach-chip";
-        chip.innerHTML = '<span>🎵 فایل: ' + pendingFileSummary.slice(0, 28) + '...</span>';
+        const span = document.createElement("span");
+        span.textContent = "🎵 فایل: " + pendingFileSummary.slice(0, 28) + "...";
         const rm = document.createElement("button");
         rm.type = "button";
         rm.textContent = "×";
         rm.onclick = () => { pendingFileSummary = ""; renderAttachmentBar(); };
-        chip.appendChild(rm);
+        chip.append(span, rm);
         attachBarEl.appendChild(chip);
       }
 
@@ -585,12 +587,13 @@ const CHAT_HTML = `<!DOCTYPE html>
       const file = e.target.files?.[0];
       if (!file) return;
 
+      const targetLang = langSelectEl.value || "پښتو";
       if (file.type.startsWith("audio/")) {
-        pendingFileSummary = \`غږیز فایل (\${file.name}) اپلوډ شو. مهرباني وکړئ په غږ کې ویل شوی مطلب د \${langSelectEl.value || "پښتو"} ژبې لپاره تشریح او وژباړئ.\`;
+        pendingFileSummary = "غږیز فایل (" + file.name + ") اپلوډ شو. مهرباني وکړئ په غږ کې ویل شوی مطلب د " + targetLang + " ژبې لپاره تشریح او وژباړئ.";
         renderAttachmentBar();
       } else {
         const text = await file.text();
-        pendingFileSummary = \`د فایل (\${file.name}) منځپانګه د \${langSelectEl.value || "پښتو"} ژبې ژباړې/مطلب لپاره:\\n\${text.slice(0, 2500)}\`;
+        pendingFileSummary = "د فایل (" + file.name + ") منځپانګه د " + targetLang + " ژبې ژباړې/مطلب لپاره:\n" + text.slice(0, 2500);
         renderAttachmentBar();
       }
       e.target.value = "";
@@ -751,11 +754,10 @@ const CHAT_HTML = `<!DOCTYPE html>
       const w = document.getElementById("welcome");
       if (w) w.remove();
 
-      const combinedPrompt = [
-        clean,
-        activeFile,
-        activeImg ? \`کاروونکي یو عکس (\${activeImg.name}) اپلوډ کړی دی. په عکس کې متن یا منځپانګه وګورئ او ځواب ورکړئ.\` : ""
-      ].filter(Boolean).join("\\n\\n");
+      const imgNote = activeImg
+        ? "کاروونکي یو عکس (" + activeImg.name + ") اپلوډ کړی دی. په عکس کې متن یا منځپانګه وګورئ او ځواب ورکړئ."
+        : "";
+      const combinedPrompt = [clean, activeFile, imgNote].filter(Boolean).join("\n\n");
 
       const displayUserText = clean || (activeImg ? "عکس ولېږل شو" : "فایل د ژباړې لپاره ولېږل شو");
       const imgPreviewUrl = activeImg ? activeImg.dataUrl : "";
@@ -806,6 +808,7 @@ const CHAT_HTML = `<!DOCTYPE html>
     formEl.addEventListener("submit", async (e) => {
       e.preventDefault();
       const text = inputEl.value.trim();
+      if (!text && !pendingImage && !pendingFileSummary) return;
       inputEl.value = "";
       await sendMessageText(text);
     });
@@ -834,7 +837,7 @@ async function generateReplyWithFallback(prompt, systemInstruction, env, imageDa
         }
 
         const geminiRes = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${env.GEMINI_API_KEY}`,
+          "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + env.GEMINI_API_KEY,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -850,13 +853,13 @@ async function generateReplyWithFallback(prompt, systemInstruction, env, imageDa
           const gData = await geminiRes.json();
           const gText = gData?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
           if (gText) {
-            return { reply: gText, provider: `gemini:${model}` };
+            return { reply: gText, provider: "gemini:" + model };
           }
         } else {
-          errors.push(`Gemini/${model} (${geminiRes.status})`);
+          errors.push("Gemini/" + model + " (" + geminiRes.status + ")");
         }
       } catch (err) {
-        errors.push(`Gemini/${model} (network)`);
+        errors.push("Gemini/" + model + " (network)");
       }
     }
   } else {
@@ -869,7 +872,7 @@ async function generateReplyWithFallback(prompt, systemInstruction, env, imageDa
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${env.GROQ_API_KEY}`
+          "Authorization": "Bearer " + env.GROQ_API_KEY
         },
         body: JSON.stringify({
           model: "llama-3.3-70b-versatile",
@@ -888,7 +891,7 @@ async function generateReplyWithFallback(prompt, systemInstruction, env, imageDa
           return { reply: grText, provider: "groq" };
         }
       } else {
-        errors.push(`Groq (${groqRes.status})`);
+        errors.push("Groq (" + groqRes.status + ")");
       }
     } catch (err) {
       errors.push("Groq (network)");
@@ -901,7 +904,7 @@ async function generateReplyWithFallback(prompt, systemInstruction, env, imageDa
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${env.OPENROUTER_API_KEY}`,
+          "Authorization": "Bearer " + env.OPENROUTER_API_KEY,
           "HTTP-Referer": "https://turab-ai.turabirfan10.workers.dev",
           "X-Title": "Turab Erfan AI"
         },
@@ -922,14 +925,14 @@ async function generateReplyWithFallback(prompt, systemInstruction, env, imageDa
           return { reply: orText, provider: "openrouter" };
         }
       } else {
-        errors.push(`OpenRouter (${orRes.status})`);
+        errors.push("OpenRouter (" + orRes.status + ")");
       }
     } catch (err) {
       errors.push("OpenRouter (network)");
     }
   }
 
-  throw new Error(\`هیڅ AI ځواب ورنکړ (\${errors.join(" | ")})\`);
+  throw new Error("هیڅ AI ځواب ورنکړ (" + errors.join(" | ") + ")");
 }
 
 export default {
@@ -955,9 +958,10 @@ export default {
           );
         }
 
+        const targetLang = lang || "پښتو";
         let modeInstruction = "";
         if (mode === "translate") {
-          modeInstruction = \` پیغام یا د فایل منځپانګه په دقیقه توګه \${lang || "پښتو"} ژبې ته وژباړئ.\`;
+          modeInstruction = " پیغام یا د فایل منځپانګه په دقیقه توګه " + targetLang + " ژبې ته وژباړئ.";
         } else if (mode === "write") {
           modeInstruction = " د لیکلو، مقالې، لیک یا شعر په ښکلې او منظمې بڼې ځواب ورکړئ.";
         } else if (mode === "image") {
@@ -966,7 +970,7 @@ export default {
           modeInstruction = " پوښتنې ته دقیق، روښانه او لنډ یا مفصل معلومات ورکړئ.";
         }
 
-        const systemPrompt = \`تاسو د توراب عرفان (Turab Erfan AI) هوښیار مرستیال یاست. ځوابونه واضح، ګټور او په \${lang || "پښتو"} ژبه ورکړئ.\${modeInstruction}\`;
+        const systemPrompt = "تاسو د توراب عرفان (Turab Erfan AI) هوښیار مرستیال یاست. ځوابونه واضح، ګټور او په " + targetLang + " ژبه ورکړئ." + modeInstruction;
 
         const imageData = imageBase64 && imageMimeType ? { base64: imageBase64, mimeType: imageMimeType } : null;
         const aiResult = await generateReplyWithFallback(String(message), systemPrompt, env, imageData);
@@ -977,7 +981,7 @@ export default {
         );
       } catch (err) {
         return new Response(
-          JSON.stringify({ reply: \`بښنه غواړم، ځواب ترلاسه نه شو. (\${err.message})\` }),
+          JSON.stringify({ reply: "بښنه غواړم، ځواب ترلاسه نه شو. (" + err.message + ")" }),
           { status: 200, headers: { "Content-Type": "application/json; charset=utf-8" } }
         );
       }
@@ -988,4 +992,4 @@ export default {
       headers: { "Content-Type": "text/html; charset=utf-8" }
     });
   }
-}; 
+};
