@@ -530,6 +530,7 @@ const CHAT_HTML = `<!DOCTYPE html>
     let callActive = false;
     let recognition = null;
     let isAutoScrolling = false;
+    let lastTouchY = 0;
 
     function loadSavedHistories() {
       const empty = { chat: [], translate: [], write: [], image: [], qa: [] };
@@ -595,9 +596,28 @@ const CHAT_HTML = `<!DOCTYPE html>
       isAutoScrolling = false;
     }, { passive: true });
 
-    chatEl.addEventListener("touchstart", () => {
+    chatEl.addEventListener("touchstart", (e) => {
       isAutoScrolling = false;
+      if (e.touches && e.touches.length) {
+        lastTouchY = e.touches[0].clientY;
+      }
     }, { passive: true });
+
+    chatEl.addEventListener("touchmove", (e) => {
+      if (!e.touches || !e.touches.length) return;
+      const curY = e.touches[0].clientY;
+      const pullingDown = curY > lastTouchY;
+      lastTouchY = curY;
+      if (pullingDown && chatEl.scrollTop <= 0) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    document.addEventListener("touchmove", (e) => {
+      if (!chatEl.contains(e.target)) {
+        e.preventDefault();
+      }
+    }, { passive: false });
 
     function toggleDrawer(open) {
       drawerEl.classList.toggle("open", open);
