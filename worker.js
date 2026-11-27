@@ -34,7 +34,8 @@ const CHAT_HTML = `<!DOCTYPE html>
       color: var(--text);
       display: flex;
       flex-direction: column;
-      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
       transition: background 0.2s ease, color 0.2s ease;
     }
     header {
@@ -45,6 +46,7 @@ const CHAT_HTML = `<!DOCTYPE html>
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      flex-shrink: 0;
     }
     .header-info { flex: 1; min-width: 0; }
     .header-title { font-weight: bold; font-size: 16px; color: var(--text); }
@@ -74,8 +76,11 @@ const CHAT_HTML = `<!DOCTYPE html>
     }
     #chat {
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
-      padding: 18px 16px;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 18px 16px 24px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -132,13 +137,15 @@ const CHAT_HTML = `<!DOCTYPE html>
     }
     .suggestion-btn:hover { background: var(--surface-soft); }
     .msg {
-      max-width: 85%;
+      max-width: 88%;
       padding: 11px 15px;
       border-radius: 16px;
-      line-height: 1.65;
+      line-height: 1.7;
       white-space: pre-wrap;
+      overflow-wrap: anywhere;
       word-break: break-word;
       font-size: 14px;
+      flex-shrink: 0;
     }
     .user {
       align-self: flex-start;
@@ -171,6 +178,7 @@ const CHAT_HTML = `<!DOCTYPE html>
       gap: 8px;
       flex-wrap: wrap;
       font-size: 12px;
+      flex-shrink: 0;
     }
     .attachment-bar.active { display: flex; }
     .attach-chip {
@@ -192,6 +200,7 @@ const CHAT_HTML = `<!DOCTYPE html>
     .input-wrap {
       background: var(--bg);
       padding: 8px 14px 14px;
+      flex-shrink: 0;
     }
     .tool-row {
       display: flex;
@@ -267,7 +276,7 @@ const CHAT_HTML = `<!DOCTYPE html>
       right: -305px;
       width: 290px;
       max-width: 85vw;
-      height: 100vh;
+      height: 100dvh;
       background: var(--surface);
       border-left: 1px solid var(--border);
       z-index: 50;
@@ -328,36 +337,27 @@ const CHAT_HTML = `<!DOCTYPE html>
       background: rgba(59, 130, 246, 0.22);
       color: #93c5fd;
     }
-    .whatsapp-box {
+    .support-btn {
       margin-top: 12px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
+      width: 100%;
+      border: 1px solid #bbf7d0;
+      background: #dcfce7;
+      color: #166534;
+      padding: 12px 14px;
       border-radius: 14px;
-      padding: 12px;
-      font-size: 12px;
-      line-height: 1.6;
-    }
-    .whatsapp-box input {
-      width: 100%;
-      margin-top: 6px;
-      padding: 7px 9px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 12px;
-    }
-    .whatsapp-box button {
-      margin-top: 8px;
-      width: 100%;
-      padding: 8px;
-      border: none;
-      border-radius: 8px;
-      background: #16a34a;
-      color: #ffffff;
+      font-size: 13px;
       font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
       cursor: pointer;
-      font-size: 12px;
+      text-decoration: none;
+    }
+    body.dark .support-btn {
+      background: rgba(22, 163, 74, 0.2);
+      border-color: rgba(34, 197, 94, 0.4);
+      color: #86efac;
     }
     .drawer-footer {
       display: grid;
@@ -431,13 +431,9 @@ const CHAT_HTML = `<!DOCTYPE html>
         <button id="nav-qa" class="nav-item" type="button" onclick="switchMode('qa')">🧠 <span>پوښتنې او ځوابونه</span></button>
       </div>
 
-      <div class="whatsapp-box">
-        <div><strong>📱 د واتساپ اتومات نښلول</strong></div>
-        <div style="color:var(--muted);">د واتساپ شمېره یا د Webhook لینک ثبت کړئ:</div>
-        <input id="waPhone" type="text" placeholder="د واتساپ شمېره (مثلاً +971...)" />
-        <button type="button" onclick="saveWhatsappConfig()">واتساپ تنظیم خوندي کړئ</button>
-        <div id="waStatus" style="margin-top:6px;color:#16a34a;"></div>
-      </div>
+      <a class="support-btn" href="https://wa.me/0093777179674" target="_blank" rel="noopener noreferrer">
+        📞 <span>له سپورټ ټیم سره رابطه (0093777179674)</span>
+      </a>
     </div>
 
     <div class="drawer-footer">
@@ -447,6 +443,9 @@ const CHAT_HTML = `<!DOCTYPE html>
   </aside>
 
   <script>
+    const STORAGE_KEY = "turab_erfan_ai_saved_histories_v1";
+    const THEME_KEY = "turab_erfan_ai_theme_v1";
+
     const MODES = {
       chat: {
         title: "چټ",
@@ -512,18 +511,44 @@ const CHAT_HTML = `<!DOCTYPE html>
     };
 
     let currentMode = "chat";
-    let pendingImage = null; // { name, dataUrl, mimeType }
+    let pendingImage = null;
     let pendingFileSummary = "";
     let callActive = false;
     let recognition = null;
 
-    const histories = {
-      chat: [],
-      translate: [],
-      write: [],
-      image: [],
-      qa: []
-    };
+    function loadSavedHistories() {
+      const empty = { chat: [], translate: [], write: [], image: [], qa: [] };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return empty;
+        const parsed = JSON.parse(raw);
+        return {
+          chat: Array.isArray(parsed.chat) ? parsed.chat : [],
+          translate: Array.isArray(parsed.translate) ? parsed.translate : [],
+          write: Array.isArray(parsed.write) ? parsed.write : [],
+          image: Array.isArray(parsed.image) ? parsed.image : [],
+          qa: Array.isArray(parsed.qa) ? parsed.qa : []
+        };
+      } catch (_) {
+        return empty;
+      }
+    }
+
+    const histories = loadSavedHistories();
+
+    function saveHistories() {
+      try {
+        const lightweight = {};
+        Object.keys(histories).forEach((k) => {
+          lightweight[k] = histories[k].map((item) => ({
+            text: item.text,
+            role: item.role,
+            provider: item.provider || ""
+          }));
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(lightweight));
+      } catch (_) {}
+    }
 
     const chatEl = document.getElementById("chat");
     const formEl = document.getElementById("chatForm");
@@ -536,6 +561,19 @@ const CHAT_HTML = `<!DOCTYPE html>
     const attachBarEl = document.getElementById("attachmentBar");
     const callBtnEl = document.getElementById("callBtn");
 
+    function scrollToBottom(smooth = false) {
+      requestAnimationFrame(() => {
+        if (smooth) {
+          chatEl.scrollTo({ top: chatEl.scrollHeight, behavior: "smooth" });
+        } else {
+          chatEl.scrollTop = chatEl.scrollHeight;
+        }
+        setTimeout(() => {
+          chatEl.scrollTop = chatEl.scrollHeight;
+        }, 60);
+      });
+    }
+
     function toggleDrawer(open) {
       drawerEl.classList.toggle("open", open);
       backdropEl.classList.toggle("open", open);
@@ -543,14 +581,9 @@ const CHAT_HTML = `<!DOCTYPE html>
 
     function toggleTheme() {
       document.body.classList.toggle("dark");
-    }
-
-    function saveWhatsappConfig() {
-      const phone = document.getElementById("waPhone").value.trim();
-      localStorage.setItem("turab_wa_phone", phone);
-      document.getElementById("waStatus").textContent = phone
-        ? "شمېره خوندي شوه. د اتومات پیغامونو لپاره د /webhook لینک په WhatsApp Cloud API کې تنظیم کړئ."
-        : "مهرباني وکړئ د واتساپ شمېره ولیکئ.";
+      try {
+        localStorage.setItem(THEME_KEY, document.body.classList.contains("dark") ? "dark" : "light");
+      } catch (_) {}
     }
 
     function renderAttachmentBar() {
@@ -724,8 +757,9 @@ const CHAT_HTML = `<!DOCTYPE html>
       const w = document.getElementById("welcome");
       if (w) w.remove();
       histories[currentMode].push({ text, role, provider, imgUrl });
+      saveHistories();
       chatEl.appendChild(createBubble(text, role, provider, imgUrl));
-      chatEl.scrollTop = chatEl.scrollHeight;
+      scrollToBottom(true);
     }
 
     function renderModeView() {
@@ -748,7 +782,7 @@ const CHAT_HTML = `<!DOCTYPE html>
         items.forEach((item) => {
           chatEl.appendChild(createBubble(item.text, item.role, item.provider || "", item.imgUrl || ""));
         });
-        chatEl.scrollTop = chatEl.scrollHeight;
+        scrollToBottom(false);
       }
     }
 
@@ -761,6 +795,7 @@ const CHAT_HTML = `<!DOCTYPE html>
 
     function clearCurrentMode() {
       histories[currentMode] = [];
+      saveHistories();
       toggleDrawer(false);
       renderModeView();
     }
@@ -785,7 +820,9 @@ const CHAT_HTML = `<!DOCTYPE html>
       const imgPreviewUrl = activeImg ? activeImg.dataUrl : "";
 
       histories[currentMode].push({ text: displayUserText, role: "user", imgUrl: imgPreviewUrl });
+      saveHistories();
       chatEl.appendChild(createBubble(displayUserText, "user", "", imgPreviewUrl));
+      scrollToBottom(true);
 
       pendingImage = null;
       pendingFileSummary = "";
@@ -793,7 +830,7 @@ const CHAT_HTML = `<!DOCTYPE html>
 
       const loadingBubble = createBubble("ځواب چمتو کېږي...", "bot");
       chatEl.appendChild(loadingBubble);
-      chatEl.scrollTop = chatEl.scrollHeight;
+      scrollToBottom(true);
 
       try {
         const res = await fetch("/api/chat", {
@@ -813,6 +850,7 @@ const CHAT_HTML = `<!DOCTYPE html>
         const replyText = data.reply || "ځواب ترلاسه نه شو.";
         const prov = data.provider || "";
         histories[currentMode].push({ text: replyText, role: "bot", provider: prov });
+        saveHistories();
         chatEl.appendChild(createBubble(replyText, "bot", prov));
 
         if (speakReply || callActive) {
@@ -822,9 +860,10 @@ const CHAT_HTML = `<!DOCTYPE html>
         loadingBubble.remove();
         const errText = "❌ له سرور سره اړیکه پرې شوه.";
         histories[currentMode].push({ text: errText, role: "bot" });
+        saveHistories();
         chatEl.appendChild(createBubble(errText, "bot"));
       }
-      chatEl.scrollTop = chatEl.scrollHeight;
+      scrollToBottom(true);
     }
 
     formEl.addEventListener("submit", async (e) => {
@@ -834,8 +873,11 @@ const CHAT_HTML = `<!DOCTYPE html>
       await sendMessageText(text);
     });
 
-    const savedWa = localStorage.getItem("turab_wa_phone");
-    if (savedWa) document.getElementById("waPhone").value = savedWa;
+    try {
+      if (localStorage.getItem(THEME_KEY) === "dark") {
+        document.body.classList.add("dark");
+      }
+    } catch (_) {}
 
     renderModeView();
   </script>
@@ -1057,4 +1099,4 @@ export default {
       headers: { "Content-Type": "text/html; charset=utf-8" }
     });
   }
-}; 
+};
