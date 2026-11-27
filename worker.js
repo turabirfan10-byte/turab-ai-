@@ -3,48 +3,206 @@ const CHAT_HTML = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Turab Erfan AI</title>
+  <title>Turab Erfan</title>
   <style>
     * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
-    body { margin: 0; background: #f5f7fb; color: #111827; display: flex; flex-direction: column; height: 100vh; }
-    header { background: #ffffff; border-bottom: 1px solid #e5e7eb; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
-    .title { font-weight: bold; font-size: 16px; }
-    .sub { font-size: 12px; color: #6b7280; }
-    .clear-btn { background: #fee2e2; color: #991b1b; border: none; padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 12px; }
-    #chat { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-    .msg { max-width: 85%; padding: 10px 14px; border-radius: 14px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
-    .user { align-self: flex-start; background: #2563eb; color: #fff; }
-    .bot { align-self: flex-end; background: #ffffff; color: #111827; border: 1px solid #e5e7eb; }
-    .meta { font-size: 11px; color: #6b7280; margin-top: 4px; }
-    form { background: #ffffff; border-top: 1px solid #e5e7eb; padding: 10px; display: flex; gap: 8px; }
-    input { flex: 1; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 14px; }
-    button.send { background: #2563eb; color: #fff; border: none; padding: 10px 16px; border-radius: 10px; cursor: pointer; font-weight: bold; }
+    body {
+      margin: 0;
+      background: #f7f8fc;
+      color: #111827;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid #eceef4;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .header-title { font-weight: bold; font-size: 16px; color: #111827; }
+    .header-sub { font-size: 12px; color: #6b7280; margin-top: 2px; }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .clear-btn {
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #e5e7eb;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    #welcome {
+      margin: auto;
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 10px 4px;
+    }
+    .orb {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #8b9cf8 0%, #4f46e5 55%, #1e1b4b 100%);
+      box-shadow: 0 14px 32px rgba(79, 70, 229, 0.25);
+      margin-bottom: 16px;
+    }
+    .brand-name {
+      font-size: 24px;
+      font-weight: bold;
+      color: #111827;
+      margin-bottom: 8px;
+    }
+    .welcome-sub {
+      font-size: 13px;
+      color: #6b7280;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+    .suggestions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .suggestion-btn {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 14px;
+      color: #1f2937;
+      cursor: pointer;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+      transition: background 0.15s ease;
+    }
+    .suggestion-btn:hover { background: #f3f4f6; }
+    .msg {
+      max-width: 85%;
+      padding: 11px 15px;
+      border-radius: 16px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 14px;
+    }
+    .user {
+      align-self: flex-start;
+      background: #4f46e5;
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+    .bot {
+      align-self: flex-end;
+      background: #ffffff;
+      color: #111827;
+      border: 1px solid #e5e7eb;
+      border-bottom-left-radius: 4px;
+    }
+    .meta {
+      font-size: 11px;
+      color: #6b7280;
+      margin-top: 6px;
+    }
+    .input-wrap {
+      background: #f7f8fc;
+      padding: 10px 14px 14px;
+    }
+    form {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 24px;
+      padding: 6px 8px 6px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    }
+    input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 14px;
+      color: #111827;
+      padding: 6px 4px;
+    }
+    button.send {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #3b82f6;
+      color: #ffffff;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
   <header>
     <div>
-      <div class="title">Turab Erfan AI</div>
-      <div class="sub">له توراب عرفان AI سره خبرې وکړئ</div>
+      <div class="header-title">چټ</div>
+      <div class="header-sub">له محترم ښاغلي انجنیر توراب عرفان سره خبرې وکړئ</div>
     </div>
-    <button class="clear-btn" type="button" onclick="clearChat()">پاکول</button>
+    <div class="header-actions">
+      <button class="clear-btn" type="button" onclick="clearChat()">نوی چټ</button>
+    </div>
   </header>
 
   <div id="chat">
-    <div class="msg bot">سلامونه! پوښتنه یا پیغام مو ولیکئ.</div>
+    <div id="welcome">
+      <div class="orb"></div>
+      <div class="brand-name">Turab Erfan</div>
+      <div class="welcome-sub">له محترم ښاغلي انجنیر توراب عرفان سره خبرې وکړئ. لاندې یو مثال وټاکئ یا خپله پوښتنه ولیکئ.</div>
+      <div class="suggestions">
+        <button class="suggestion-btn" type="button" onclick="sendQuick('سلامونه، څنګه یی؟')">سلامونه، څنګه یی؟</button>
+        <button class="suggestion-btn" type="button" onclick="sendQuick('د ژوند د بریا لپاره درې مهمې لارې کومې دي؟')">د ژوند د بریا لپاره درې مهمې لارې کومې دي؟</button>
+        <button class="suggestion-btn" type="button" onclick="sendQuick('د افغانستان په اړه لنډ معلومات راکړه')">د افغانستان په اړه لنډ معلومات راکړه</button>
+      </div>
+    </div>
   </div>
 
-  <form id="chatForm">
-    <input id="msgInput" type="text" placeholder="خپله پوښتنه ولیکئ..." autocomplete="off" required />
-    <button class="send" type="submit">لېږل</button>
-  </form>
+  <div class="input-wrap">
+    <form id="chatForm">
+      <input id="msgInput" type="text" placeholder="خپله پوښتنه ولیکئ..." autocomplete="off" required />
+      <button class="send" type="submit" aria-label="لېږل">➤</button>
+    </form>
+  </div>
 
   <script>
     const chatEl = document.getElementById("chat");
     const formEl = document.getElementById("chatForm");
     const inputEl = document.getElementById("msgInput");
 
+    const initialWelcomeHTML = document.getElementById("welcome").outerHTML;
+
+    function removeWelcomeIfPresent() {
+      const w = document.getElementById("welcome");
+      if (w) w.remove();
+    }
+
     function addMessage(text, role, provider = "") {
+      removeWelcomeIfPresent();
       const box = document.createElement("div");
       box.className = "msg " + role;
       box.textContent = text;
@@ -60,23 +218,21 @@ const CHAT_HTML = `<!DOCTYPE html>
     }
 
     function clearChat() {
-      chatEl.innerHTML = '<div class="msg bot">چټ پاک شو. نوی پیغام ولیکئ.</div>';
+      chatEl.innerHTML = initialWelcomeHTML;
     }
 
-    formEl.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const text = inputEl.value.trim();
-      if (!text) return;
+    async function sendMessageText(text) {
+      const clean = String(text || "").trim();
+      if (!clean) return;
 
-      addMessage(text, "user");
-      inputEl.value = "";
+      addMessage(clean, "user");
       const loadingBox = addMessage("ځواب چمتو کېږي...", "bot");
 
       try {
         const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: text, lang: "پښتو" })
+          body: JSON.stringify({ message: clean, lang: "پښتو" })
         });
         const data = await res.json();
         loadingBox.remove();
@@ -85,6 +241,18 @@ const CHAT_HTML = `<!DOCTYPE html>
         loadingBox.remove();
         addMessage("❌ له سرور سره اړیکه پرې شوه.", "bot");
       }
+    }
+
+    function sendQuick(text) {
+      sendMessageText(text);
+    }
+
+    formEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = inputEl.value.trim();
+      if (!text) return;
+      inputEl.value = "";
+      await sendMessageText(text);
     });
   </script>
 </body>
@@ -241,4 +409,4 @@ export default {
       headers: { "Content-Type": "text/html; charset=utf-8" }
     });
   }
-};
+}; 
