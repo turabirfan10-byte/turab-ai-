@@ -1,4 +1,6 @@
-const CHAT_HTML = `<!DOCTYPE html>
+const END_SCRIPT = String.fromCharCode(60, 47, 115, 99, 114, 105, 112, 116, 62);
+
+const RAW_HTML = `<!DOCTYPE html>
 <html lang="ps" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -8,24 +10,18 @@ const CHAT_HTML = `<!DOCTYPE html>
     :root {
       --bg: #f7f8fc;
       --surface: #ffffff;
-      --surface-soft: #f3f4f6;
+      --soft: #f3f4f6;
       --text: #111827;
       --muted: #6b7280;
       --border: #e5e7eb;
-      --accent: #3b82f6;
-      --user-bg: #4f46e5;
-      --user-text: #ffffff;
     }
     body.dark {
       --bg: #0f172a;
       --surface: #1e293b;
-      --surface-soft: #273549;
+      --soft: #273549;
       --text: #f8fafc;
       --muted: #94a3b8;
       --border: #334155;
-      --accent: #3b82f6;
-      --user-bg: #4f46e5;
-      --user-text: #ffffff;
     }
     * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
     body {
@@ -35,7 +31,6 @@ const CHAT_HTML = `<!DOCTYPE html>
       display: flex;
       flex-direction: column;
       height: 100vh;
-      transition: background 0.2s ease, color 0.2s ease;
     }
     header {
       background: var(--surface);
@@ -46,20 +41,18 @@ const CHAT_HTML = `<!DOCTYPE html>
       align-items: center;
       gap: 10px;
     }
-    .header-info { flex: 1; min-width: 0; }
-    .header-title { font-weight: bold; font-size: 16px; color: var(--text); }
-    .header-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .header-controls { display: flex; align-items: center; gap: 8px; }
-    select.lang-select {
-      background: var(--surface-soft);
+    .title { font-weight: bold; font-size: 16px; }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .hdr-right { display: flex; align-items: center; gap: 8px; }
+    select {
+      background: var(--soft);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 6px 10px;
       font-size: 13px;
-      outline: none;
     }
-    .menu-btn {
+    .icon-btn {
       width: 38px;
       height: 38px;
       border-radius: 10px;
@@ -68,14 +61,11 @@ const CHAT_HTML = `<!DOCTYPE html>
       color: var(--text);
       font-size: 18px;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
     #chat {
       flex: 1;
       overflow-y: auto;
-      padding: 18px 16px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -88,92 +78,45 @@ const CHAT_HTML = `<!DOCTYPE html>
       flex-direction: column;
       align-items: center;
       text-align: center;
-      padding: 8px 4px;
     }
     .orb {
-      width: 112px;
-      height: 112px;
+      width: 110px;
+      height: 110px;
       border-radius: 50%;
       background: radial-gradient(circle at 32% 28%, #8b9cf8 0%, #4f46e5 55%, #1e1b4b 100%);
-      box-shadow: 0 14px 32px rgba(79, 70, 229, 0.25);
-      margin-bottom: 16px;
+      box-shadow: 0 14px 30px rgba(79, 70, 229, 0.25);
+      margin-bottom: 14px;
     }
-    .brand-name {
-      font-size: 26px;
-      font-weight: bold;
-      color: #2563eb;
-      margin-bottom: 8px;
-    }
-    body.dark .brand-name { color: #60a5fa; }
-    .welcome-sub {
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.65;
-      margin-bottom: 18px;
-    }
-    .suggestions {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .suggestion-btn {
+    .brand { font-size: 26px; font-weight: bold; color: #2563eb; margin-bottom: 8px; }
+    body.dark .brand { color: #60a5fa; }
+    .wsub { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 16px; }
+    .sug-list { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+    .sug-btn {
       width: 100%;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 13px 16px;
+      padding: 12px 14px;
       font-size: 14px;
       color: var(--text);
       cursor: pointer;
-      text-align: center;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
-      transition: background 0.15s ease;
     }
-    .suggestion-btn:hover { background: var(--surface-soft); }
     .msg {
       max-width: 85%;
-      padding: 11px 15px;
+      padding: 11px 14px;
       border-radius: 16px;
       line-height: 1.65;
       white-space: pre-wrap;
       word-break: break-word;
       font-size: 14px;
     }
-    .user {
-      align-self: flex-start;
-      background: var(--user-bg);
-      color: var(--user-text);
-      border-bottom-right-radius: 4px;
-    }
-    .bot {
-      align-self: flex-end;
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-bottom-left-radius: 4px;
-    }
-    .meta {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 6px;
-    }
-    .preview-img {
-      max-width: 220px;
-      border-radius: 10px;
-      display: block;
-      margin-bottom: 6px;
-    }
-    .attachment-bar {
-      padding: 0 16px 6px;
-      display: none;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-size: 12px;
-    }
-    .attachment-bar.active { display: flex; }
-    .attach-chip {
+    .user { align-self: flex-start; background: #4f46e5; color: #fff; }
+    .bot { align-self: flex-end; background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .meta { font-size: 11px; color: var(--muted); margin-top: 6px; }
+    .prev-img { max-width: 210px; border-radius: 10px; display: block; margin-bottom: 6px; }
+    #attBar { padding: 0 16px 6px; display: none; gap: 8px; flex-wrap: wrap; font-size: 12px; }
+    #attBar.show { display: flex; }
+    .chip {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -182,25 +125,10 @@ const CHAT_HTML = `<!DOCTYPE html>
       align-items: center;
       gap: 6px;
     }
-    .attach-chip button {
-      border: none;
-      background: transparent;
-      color: #ef4444;
-      cursor: pointer;
-      font-weight: bold;
-    }
-    .input-wrap {
-      background: var(--bg);
-      padding: 8px 14px 14px;
-    }
-    .tool-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 8px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-    }
-    .tool-btn {
+    .chip button { border: none; background: none; color: #ef4444; cursor: pointer; font-weight: bold; }
+    .bottom { padding: 8px 14px 14px; background: var(--bg); }
+    .tools { display: flex; gap: 8px; margin-bottom: 8px; overflow-x: auto; }
+    .tbtn {
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
@@ -209,15 +137,8 @@ const CHAT_HTML = `<!DOCTYPE html>
       font-size: 12px;
       cursor: pointer;
       white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
     }
-    .tool-btn.active-call {
-      background: #dc2626;
-      color: #ffffff;
-      border-color: #dc2626;
-    }
+    .tbtn.calling { background: #dc2626; color: #fff; border-color: #dc2626; }
     form {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -226,44 +147,38 @@ const CHAT_HTML = `<!DOCTYPE html>
       display: flex;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
     }
-    input[type="text"] {
+    #inp {
       flex: 1;
       border: none;
       outline: none;
       background: transparent;
       font-size: 14px;
       color: var(--text);
-      padding: 6px 4px;
     }
-    button.send {
+    #sendBtn {
       width: 40px;
       height: 40px;
       border-radius: 50%;
-      background: var(--accent);
-      color: #ffffff;
       border: none;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      background: #3b82f6;
+      color: #fff;
       font-size: 16px;
-      flex-shrink: 0;
+      cursor: pointer;
     }
-    .drawer-backdrop {
+    #backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(0, 0, 0, 0.45);
       display: none;
       z-index: 40;
     }
-    .drawer-backdrop.open { display: block; }
-    aside.drawer {
+    #backdrop.open { display: block; }
+    #drawer {
       position: fixed;
       top: 0;
-      right: -305px;
-      width: 290px;
+      right: -300px;
+      width: 285px;
       max-width: 85vw;
       height: 100vh;
       background: var(--surface);
@@ -272,91 +187,42 @@ const CHAT_HTML = `<!DOCTYPE html>
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 18px 14px;
-      transition: right 0.22s ease;
+      padding: 16px 14px;
+      transition: right 0.2s ease;
     }
-    aside.drawer.open { right: 0; }
-    .drawer-brand {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 20px;
-      font-weight: bold;
-      color: #2563eb;
-      padding: 4px 6px 16px;
-    }
-    body.dark .drawer-brand { color: #60a5fa; }
-    .drawer-spark {
-      width: 30px;
-      height: 30px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #38bdf8, #4f46e5);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-    }
-    .nav-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .nav-item {
+    #drawer.open { right: 0; }
+    .dbrand { font-size: 20px; font-weight: bold; color: #2563eb; margin-bottom: 14px; }
+    body.dark .dbrand { color: #60a5fa; }
+    .navs { display: flex; flex-direction: column; gap: 6px; }
+    .nbtn {
       width: 100%;
       border: none;
       background: transparent;
       color: var(--text);
-      padding: 11px 14px;
-      border-radius: 14px;
+      padding: 11px 12px;
+      border-radius: 12px;
       font-size: 14px;
       font-weight: bold;
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 10px;
-      cursor: pointer;
       text-align: right;
+      cursor: pointer;
     }
-    .nav-item.active {
-      background: rgba(59, 130, 246, 0.12);
-      color: #2563eb;
-    }
-    body.dark .nav-item.active {
-      background: rgba(59, 130, 246, 0.22);
-      color: #93c5fd;
-    }
-    .support-btn {
+    .nbtn.active { background: rgba(59, 130, 246, 0.14); color: #2563eb; }
+    .wa-link {
       margin-top: 10px;
-      width: 100%;
-      border: 1px solid #bbf7d0;
+      display: block;
+      text-decoration: none;
       background: #dcfce7;
       color: #166534;
-      padding: 12px 14px;
-      border-radius: 14px;
+      border: 1px solid #bbf7d0;
+      padding: 11px 12px;
+      border-radius: 12px;
       font-size: 14px;
       font-weight: bold;
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 10px;
-      cursor: pointer;
-      text-decoration: none;
+      text-align: right;
     }
-    body.dark .support-btn {
-      background: rgba(22, 163, 74, 0.2);
-      border-color: rgba(34, 197, 94, 0.4);
-      color: #86efac;
-    }
-    .drawer-footer {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-    .foot-btn {
-      background: var(--surface-soft);
+    .dfoot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .fbtn {
+      background: var(--soft);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -369,504 +235,396 @@ const CHAT_HTML = `<!DOCTYPE html>
 </head>
 <body>
   <header>
-    <div class="header-info">
-      <div id="pageTitle" class="header-title">چټ</div>
-      <div id="pageSub" class="header-sub">له محترم ښاغلي انجنیر توراب عرفان سره خبرې وکړئ</div>
+    <div>
+      <div id="pTitle" class="title">چټ</div>
+      <div id="pSub" class="sub">له محترم ښاغلي انجنیر توراب عرفان سره خبرې وکړئ</div>
     </div>
-    <div class="header-controls">
-      <select id="translateLang" class="lang-select" style="display:none;">
+    <div class="hdr-right">
+      <select id="langSel" style="display:none;">
         <option value="پښتو">پښتو</option>
         <option value="دری">دری</option>
         <option value="انګلیسي">انګلیسي</option>
         <option value="عربي">عربي</option>
         <option value="اردو">اردو</option>
       </select>
-      <button id="openMenuBtn" class="menu-btn" type="button" aria-label="مینو">☰</button>
+      <button id="menuOpen" class="icon-btn" type="button">☰</button>
     </div>
   </header>
 
   <div id="chat"></div>
+  <div id="attBar"></div>
 
-  <div id="attachmentBar" class="attachment-bar"></div>
-
-  <div class="input-wrap">
-    <div class="tool-row">
-      <button id="imgUploadBtn" class="tool-btn" type="button">🖼️ عکس اپلوډ</button>
-      <button id="audioUploadBtn" class="tool-btn" type="button">🎵 وایس/فایل ژباړه</button>
-      <button id="callBtn" class="tool-btn" type="button">📞 زنګ / خبرې</button>
+  <div class="bottom">
+    <div class="tools">
+      <button id="btnImg" class="tbtn" type="button">🖼️ عکس اپلوډ</button>
+      <button id="btnAud" class="tbtn" type="button">🎵 وایس/فایل ژباړه</button>
+      <button id="btnCall" class="tbtn" type="button">📞 زنګ / خبرې</button>
     </div>
-
-    <input id="imageFileInput" type="file" accept="image/*" style="display:none;" />
-    <input id="audioFileInput" type="file" accept="audio/*,.txt,.md,.json,.csv" style="display:none;" />
-
-    <form id="chatForm">
-      <input id="msgInput" type="text" placeholder="خپله پوښتنه ولیکئ..." autocomplete="off" />
-      <button class="send" type="submit" aria-label="لېږل">➤</button>
+    <input id="inImg" type="file" accept="image/*" style="display:none;" />
+    <input id="inAud" type="file" accept="audio/*,.txt,.md,.json,.csv" style="display:none;" />
+    <form id="form">
+      <input id="inp" type="text" placeholder="خپله پوښتنه ولیکئ..." autocomplete="off" />
+      <button id="sendBtn" type="submit">➤</button>
     </form>
   </div>
 
-  <div id="drawerBackdrop" class="drawer-backdrop"></div>
-  <aside id="drawer" class="drawer">
+  <div id="backdrop"></div>
+  <aside id="drawer">
     <div>
-      <div class="drawer-brand">
-        <span>Turab Erfan</span>
-        <span class="drawer-spark">✦</span>
+      <div class="dbrand">Turab Erfan ✦</div>
+      <div class="navs">
+        <button class="nbtn active" type="button" data-m="chat">💬 چټ</button>
+        <button class="nbtn" type="button" data-m="translate">🌐 ژباړه</button>
+        <button class="nbtn" type="button" data-m="write">✍️ لیکل</button>
+        <button class="nbtn" type="button" data-m="image">🎨 انځور</button>
+        <button class="nbtn" type="button" data-m="qa">🧠 پوښتنې او ځوابونه</button>
       </div>
-      <div class="nav-list">
-        <button id="nav-chat" class="nav-item active" type="button" data-mode="chat">💬 <span>چټ</span></button>
-        <button id="nav-translate" class="nav-item" type="button" data-mode="translate">🌐 <span>ژباړه</span></button>
-        <button id="nav-write" class="nav-item" type="button" data-mode="write">✍️ <span>لیکل</span></button>
-        <button id="nav-image" class="nav-item" type="button" data-mode="image">🎨 <span>انځور</span></button>
-        <button id="nav-qa" class="nav-item" type="button" data-mode="qa">🧠 <span>پوښتنې او ځوابونه</span></button>
-      </div>
-
-      <a class="support-btn" href="https://wa.me/93777179674" target="_blank" rel="noopener noreferrer">
-        📞 <span>له سپورټ ټیم سره رابطه</span>
-      </a>
+      <a class="wa-link" href="https://wa.me/93777179674" target="_blank" rel="noopener noreferrer">📞 له سپورټ ټیم سره رابطه (0093777179674)</a>
     </div>
-
-    <div class="drawer-footer">
-      <button id="clearBtn" class="foot-btn" type="button">🗑️ پاکول</button>
-      <button id="themeBtn" class="foot-btn" type="button">◐ رنګ</button>
+    <div class="dfoot">
+      <button id="btnClear" class="fbtn" type="button">🗑️ پاکول</button>
+      <button id="btnTheme" class="fbtn" type="button">◐ رنګ</button>
     </div>
   </aside>
 
   <script>
-    (function () {
-      var MODES = {
-        chat: {
-          title: "چټ",
-          sub: "له محترم ښاغلي انجنیر توراب عرفان سره خبرې وکړئ",
-          welcomeSub: "له محترم ښاغلي انجنیر توراب عرفان سره خبرې وکړئ. لاندې یو مثال وټاکئ یا خپله پوښتنه ولیکئ.",
-          placeholder: "خپله پوښتنه ولیکئ...",
-          showLang: false,
-          suggestions: [
-            "سلامونه، څنګه یی؟",
-            "د ژوند د بریا لپاره درې مهمې لارې کومې دي؟",
-            "د افغانستان په اړه لنډ معلومات راکړه"
-          ]
-        },
-        translate: {
-          title: "ژباړه",
-          sub: "په هره ژبه ژباړه",
-          welcomeSub: "په هره ژبه ژباړه. لاندې یو مثال وټاکئ یا خپله پوښتنه ولیکئ.",
-          placeholder: "هغه متن ولیکئ چې ژباړل یې غواړئ...",
-          showLang: true,
-          suggestions: [
-            "زه جهاد ته ځم",
-            "Hello, how are you today?",
-            "زه خروار ولسوالي ته ځم"
-          ]
-        },
-        write: {
-          title: "لیکل",
-          sub: "مقاله، لیک، شعر او نور",
-          welcomeSub: "مقاله، لیک، شعر او نور. لاندې یو مثال وټاکئ یا خپله پوښتنه ولیکئ.",
-          placeholder: "څه ولیکم؟",
-          showLang: false,
-          suggestions: [
-            "د زرمت په اړه مقاله ولیکه",
-            "د یو شرکت په اړه رسمي ایمیل ولیکه",
-            "د سوشل مدیا په اړه دقیق معلومات"
-          ]
-        },
-        image: {
-          title: "انځور",
-          sub: "د AI په مرسته انځور جوړول",
-          welcomeSub: "د AI په مرسته انځور جوړول. لاندې یو مثال وټاکئ یا خپله پوښتنه ولیکئ.",
-          placeholder: "هغه انځور تشریح کړئ چې غواړئ...",
-          showLang: false,
-          suggestions: [
-            "د امیر المومنین ملا محمد عمر مجاهد رحمه الله عکس",
-            "د افغانستان غرنۍ سیمې عکس",
-            "د زرمت ولسوالۍ ښایسته عکس"
-          ]
-        },
-        qa: {
-          title: "پوښتنې او ځوابونه",
-          sub: "د هر موضوع په اړه چټک ځوابونه",
-          welcomeSub: "د هر موضوع په اړه چټک ځوابونه. لاندې یو مثال وټاکئ یا خپله پوښتنه ولیکئ.",
-          placeholder: "پوښتنه وکړئ...",
-          showLang: false,
-          suggestions: [
-            "د اسلام څو بناوې دي؟",
-            "د افغانستان اسلامي امارت کله رامنځته شو؟",
-            "افغانستان څو ولایتونه لري؟",
-            "افغانستان څومره مساحت لري؟"
-          ]
-        }
+    var CFG = {
+      chat: {
+        t: "چټ",
+        s: "له محترم ښاغلي انجنیر توراب عرفان سره خبرې وکړئ",
+        ws: "له محترم ښاغلي انجنیر توراب عرفان سره خبرې وکړئ. لاندې یو مثال وټاکئ یا خپله پوښتنه ولیکئ.",
+        ph: "خپله پوښتنه ولیکئ...",
+        l: false,
+        q: ["سلامونه، څنګه یی؟", "د ژوند د بریا لپاره درې مهمې لارې کومې دي؟", "د افغانستان په اړه لنډ معلومات راکړه"]
+      },
+      translate: {
+        t: "ژباړه",
+        s: "په هره ژبه ژباړه",
+        ws: "په هره ژبه ژباړه. لاندې یو مثال وټاکئ یا خپله پوښتنه ولیکئ.",
+        ph: "هغه متن ولیکئ چې ژباړل یې غواړئ...",
+        l: true,
+        q: ["زه جهاد ته ځم", "Hello, how are you today?", "زه خروار ولسوالي ته ځم"]
+      },
+      write: {
+        t: "لیکل",
+        s: "مقاله، لیک، شعر او نور",
+        ws: "مقاله، لیک، شعر او نور. لاندې یو مثال وټاکئ یا خپله پوښتنه ولیکئ.",
+        ph: "څه ولیکم؟",
+        l: false,
+        q: ["د زرمت په اړه مقاله ولیکه", "د یو شرکت په اړه رسمي ایمیل ولیکه", "د سوشل مدیا په اړه دقیق معلومات"]
+      },
+      image: {
+        t: "انځور",
+        s: "د AI په مرسته انځور جوړول",
+        ws: "د AI په مرسته انځور جوړول. لاندې یو مثال وټاکئ یا خپله پوښتنه ولیکئ.",
+        ph: "هغه انځور تشریح کړئ چې غواړئ...",
+        l: false,
+        q: ["د امیر المومنین ملا محمد عمر مجاهد رحمه الله عکس", "د افغانستان غرنۍ سیمې عکس", "د زرمت ولسوالۍ ښایسته عکس"]
+      },
+      qa: {
+        t: "پوښتنې او ځوابونه",
+        s: "د هر موضوع په اړه چټک ځوابونه",
+        ws: "د هر موضوع په اړه چټک ځوابونه. لاندې یو مثال وټاکئ یا خپله پوښتنه ولیکئ.",
+        ph: "پوښتنه وکړئ...",
+        l: false,
+        q: ["د اسلام څو بناوې دي؟", "د افغانستان اسلامي امارت کله رامنځته شو؟", "افغانستان څو ولایتونه لري؟", "افغانستان څومره مساحت لري؟"]
+      }
+    };
+
+    var mode = "chat";
+    var hist = { chat: [], translate: [], write: [], image: [], qa: [] };
+    var pImg = null;
+    var pFile = "";
+    var calling = false;
+    var rec = null;
+
+    var chatEl = document.getElementById("chat");
+    var formEl = document.getElementById("form");
+    var inpEl = document.getElementById("inp");
+    var pTitleEl = document.getElementById("pTitle");
+    var pSubEl = document.getElementById("pSub");
+    var langSelEl = document.getElementById("langSel");
+    var drawerEl = document.getElementById("drawer");
+    var backdropEl = document.getElementById("backdrop");
+    var attBarEl = document.getElementById("attBar");
+    var btnCallEl = document.getElementById("btnCall");
+    var inImgEl = document.getElementById("inImg");
+    var inAudEl = document.getElementById("inAud");
+
+    function setDrawer(open) {
+      drawerEl.className = open ? "open" : "";
+      backdropEl.className = open ? "open" : "";
+    }
+
+    function renderAtt() {
+      attBarEl.innerHTML = "";
+      var any = false;
+      if (pImg) {
+        any = true;
+        var c1 = document.createElement("div");
+        c1.className = "chip";
+        var s1 = document.createElement("span");
+        s1.textContent = "🖼️ " + pImg.name;
+        var x1 = document.createElement("button");
+        x1.type = "button";
+        x1.textContent = "×";
+        x1.onclick = function () { pImg = null; renderAtt(); };
+        c1.appendChild(s1);
+        c1.appendChild(x1);
+        attBarEl.appendChild(c1);
+      }
+      if (pFile) {
+        any = true;
+        var c2 = document.createElement("div");
+        c2.className = "chip";
+        var s2 = document.createElement("span");
+        s2.textContent = "🎵 " + pFile.slice(0, 26);
+        var x2 = document.createElement("button");
+        x2.type = "button";
+        x2.textContent = "×";
+        x2.onclick = function () { pFile = ""; renderAtt(); };
+        c2.appendChild(s2);
+        c2.appendChild(x2);
+        attBarEl.appendChild(c2);
+      }
+      attBarEl.className = any ? "show" : "";
+    }
+
+    inImgEl.onchange = function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      var r = new FileReader();
+      r.onload = function () {
+        pImg = { name: f.name, url: r.result, mime: f.type || "image/jpeg" };
+        renderAtt();
       };
+      r.readAsDataURL(f);
+      e.target.value = "";
+    };
 
-      var currentMode = "chat";
-      var pendingImage = null;
-      var pendingFileSummary = "";
-      var callActive = false;
-      var recognition = null;
-
-      var histories = {
-        chat: [],
-        translate: [],
-        write: [],
-        image: [],
-        qa: []
-      };
-
-      var chatEl = document.getElementById("chat");
-      var formEl = document.getElementById("chatForm");
-      var inputEl = document.getElementById("msgInput");
-      var pageTitleEl = document.getElementById("pageTitle");
-      var pageSubEl = document.getElementById("pageSub");
-      var langSelectEl = document.getElementById("translateLang");
-      var drawerEl = document.getElementById("drawer");
-      var backdropEl = document.getElementById("drawerBackdrop");
-      var attachBarEl = document.getElementById("attachmentBar");
-      var callBtnEl = document.getElementById("callBtn");
-      var imageInputEl = document.getElementById("imageFileInput");
-      var audioInputEl = document.getElementById("audioFileInput");
-
-      function toggleDrawer(open) {
-        if (open) {
-          drawerEl.classList.add("open");
-          backdropEl.classList.add("open");
-        } else {
-          drawerEl.classList.remove("open");
-          backdropEl.classList.remove("open");
-        }
-      }
-
-      function toggleTheme() {
-        document.body.classList.toggle("dark");
-      }
-
-      function renderAttachmentBar() {
-        attachBarEl.innerHTML = "";
-        var hasItem = false;
-
-        if (pendingImage) {
-          hasItem = true;
-          var chip1 = document.createElement("div");
-          chip1.className = "attach-chip";
-          var span1 = document.createElement("span");
-          span1.textContent = "🖼️ " + pendingImage.name;
-          var rm1 = document.createElement("button");
-          rm1.type = "button";
-          rm1.textContent = "×";
-          rm1.onclick = function () {
-            pendingImage = null;
-            renderAttachmentBar();
-          };
-          chip1.appendChild(span1);
-          chip1.appendChild(rm1);
-          attachBarEl.appendChild(chip1);
-        }
-
-        if (pendingFileSummary) {
-          hasItem = true;
-          var chip2 = document.createElement("div");
-          chip2.className = "attach-chip";
-          var span2 = document.createElement("span");
-          span2.textContent = "🎵 فایل: " + pendingFileSummary.slice(0, 28) + "...";
-          var rm2 = document.createElement("button");
-          rm2.type = "button";
-          rm2.textContent = "×";
-          rm2.onclick = function () {
-            pendingFileSummary = "";
-            renderAttachmentBar();
-          };
-          chip2.appendChild(span2);
-          chip2.appendChild(rm2);
-          attachBarEl.appendChild(chip2);
-        }
-
-        if (hasItem) {
-          attachBarEl.classList.add("active");
-        } else {
-          attachBarEl.classList.remove("active");
-        }
-      }
-
-      imageInputEl.addEventListener("change", function (e) {
-        var file = e.target.files && e.target.files[0];
-        if (!file) return;
-        var reader = new FileReader();
-        reader.onload = function () {
-          pendingImage = {
-            name: file.name,
-            dataUrl: reader.result,
-            mimeType: file.type || "image/jpeg"
-          };
-          renderAttachmentBar();
-        };
-        reader.readAsDataURL(file);
-        e.target.value = "";
-      });
-
-      audioInputEl.addEventListener("change", function (e) {
-        var file = e.target.files && e.target.files[0];
-        if (!file) return;
-        var targetLang = langSelectEl.value || "پښتو";
-
-        if (file.type && file.type.indexOf("audio/") === 0) {
-          pendingFileSummary = "غږیز فایل (" + file.name + ") اپلوډ شو. مهرباني وکړئ د " + targetLang + " ژبې د ژباړې او مرستې لپاره لارښوونه ورکړئ.";
-          renderAttachmentBar();
-        } else {
-          file.text().then(function (txt) {
-            pendingFileSummary = "د فایل (" + file.name + ") متن د " + targetLang + " ژبې لپاره:\n" + txt.slice(0, 2000);
-            renderAttachmentBar();
-          });
-        }
-        e.target.value = "";
-      });
-
-      function speakText(text) {
-        if (!("speechSynthesis" in window)) return;
-        try {
-          window.speechSynthesis.cancel();
-          var utter = new SpeechSynthesisUtterance(text);
-          utter.lang = "ps-AF";
-          window.speechSynthesis.speak(utter);
-        } catch (err) {}
-      }
-
-      function toggleVoiceCall() {
-        var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SpeechRec) {
-          addMessage("په دې براوزر کې ژوندی غږیز زنګ نشته؛ متن یا غږیز فایل وکاروئ.", "bot", "");
-          return;
-        }
-
-        if (!callActive) {
-          callActive = true;
-          callBtnEl.classList.add("active-call");
-          callBtnEl.textContent = "📴 زنګ بندول";
-          recognition = new SpeechRec();
-          recognition.lang = "ps-AF";
-          recognition.interimResults = false;
-          recognition.onresult = function (event) {
-            var spoken = (event.results && event.results[0] && event.results[0][0] && event.results[0][0].transcript) || "";
-            if (spoken.trim()) {
-              sendMessageText(spoken.trim(), true);
-            }
-          };
-          recognition.onend = function () {
-            if (callActive && recognition) {
-              try { recognition.start(); } catch (e) {}
-            }
-          };
-          try { recognition.start(); } catch (e) {}
-        } else {
-          callActive = false;
-          callBtnEl.classList.remove("active-call");
-          callBtnEl.textContent = "📞 زنګ / خبرې";
-          if (recognition) {
-            try { recognition.stop(); } catch (e) {}
-          }
-          if ("speechSynthesis" in window) {
-            try { window.speechSynthesis.cancel(); } catch (e) {}
-          }
-        }
-      }
-
-      function renderWelcome(cfg) {
-        var wrap = document.createElement("div");
-        wrap.id = "welcome";
-
-        var orb = document.createElement("div");
-        orb.className = "orb";
-
-        var brand = document.createElement("div");
-        brand.className = "brand-name";
-        brand.textContent = "Turab Erfan";
-
-        var sub = document.createElement("div");
-        sub.className = "welcome-sub";
-        sub.textContent = cfg.welcomeSub;
-
-        var list = document.createElement("div");
-        list.className = "suggestions";
-
-        for (var i = 0; i < cfg.suggestions.length; i++) {
-          (function (s) {
-            var btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "suggestion-btn";
-            btn.textContent = s;
-            btn.onclick = function () {
-              sendMessageText(s, false);
-            };
-            list.appendChild(btn);
-          })(cfg.suggestions[i]);
-        }
-
-        wrap.appendChild(orb);
-        wrap.appendChild(brand);
-        wrap.appendChild(sub);
-        wrap.appendChild(list);
-        chatEl.appendChild(wrap);
-      }
-
-      function createBubble(text, role, provider, imgUrl) {
-        var box = document.createElement("div");
-        box.className = "msg " + role;
-        if (imgUrl) {
-          var img = document.createElement("img");
-          img.src = imgUrl;
-          img.className = "preview-img";
-          box.appendChild(img);
-        }
-        var txt = document.createElement("div");
-        txt.textContent = text;
-        box.appendChild(txt);
-
-        if (provider && role === "bot") {
-          var m = document.createElement("div");
-          m.className = "meta";
-          m.textContent = "سرچینه: " + provider;
-          box.appendChild(m);
-        }
-        return box;
-      }
-
-      function addMessage(text, role, provider, imgUrl) {
-        var w = document.getElementById("welcome");
-        if (w) w.remove();
-        histories[currentMode].push({ text: text, role: role, provider: provider || "", imgUrl: imgUrl || "" });
-        chatEl.appendChild(createBubble(text, role, provider || "", imgUrl || ""));
-        chatEl.scrollTop = chatEl.scrollHeight;
-      }
-
-      function renderModeView() {
-        var cfg = MODES[currentMode];
-        pageTitleEl.textContent = cfg.title;
-        pageSubEl.textContent = cfg.sub;
-        inputEl.placeholder = cfg.placeholder;
-        langSelectEl.style.display = cfg.showLang ? "inline-block" : "none";
-
-        var modeKeys = Object.keys(MODES);
-        for (var i = 0; i < modeKeys.length; i++) {
-          var m = modeKeys[i];
-          var navBtn = document.getElementById("nav-" + m);
-          if (navBtn) {
-            if (m === currentMode) navBtn.classList.add("active");
-            else navBtn.classList.remove("active");
-          }
-        }
-
-        chatEl.innerHTML = "";
-        var items = histories[currentMode];
-        if (!items.length) {
-          renderWelcome(cfg);
-        } else {
-          for (var j = 0; j < items.length; j++) {
-            var item = items[j];
-            chatEl.appendChild(createBubble(item.text, item.role, item.provider || "", item.imgUrl || ""));
-          }
-          chatEl.scrollTop = chatEl.scrollHeight;
-        }
-      }
-
-      function switchMode(mode) {
-        if (!MODES[mode]) return;
-        currentMode = mode;
-        toggleDrawer(false);
-        renderModeView();
-      }
-
-      function sendMessageText(text, speakReply) {
-        var clean = String(text || "").trim();
-        var activeImg = pendingImage;
-        var activeFile = pendingFileSummary;
-
-        if (!clean && !activeImg && !activeFile) return Promise.resolve();
-
-        var w = document.getElementById("welcome");
-        if (w) w.remove();
-
-        var parts = [];
-        if (clean) parts.push(clean);
-        if (activeFile) parts.push(activeFile);
-        if (activeImg) parts.push("کاروونکي یو عکس (" + activeImg.name + ") اپلوډ کړی دی. په عکس کې متن یا منځپانګه وګورئ او ځواب ورکړئ.");
-        var combinedPrompt = parts.join("\n\n");
-
-        var displayUserText = clean || (activeImg ? "عکس ولېږل شو" : "فایل د ژباړې لپاره ولېږل شو");
-        var imgPreviewUrl = activeImg ? activeImg.dataUrl : "";
-
-        histories[currentMode].push({ text: displayUserText, role: "user", provider: "", imgUrl: imgPreviewUrl });
-        chatEl.appendChild(createBubble(displayUserText, "user", "", imgPreviewUrl));
-
-        pendingImage = null;
-        pendingFileSummary = "";
-        renderAttachmentBar();
-
-        var loadingBubble = createBubble("ځواب چمتو کېږي...", "bot", "", "");
-        chatEl.appendChild(loadingBubble);
-        chatEl.scrollTop = chatEl.scrollHeight;
-
-        var imgB64 = activeImg && activeImg.dataUrl ? activeImg.dataUrl.split(",")[1] || "" : "";
-        var imgMime = activeImg ? activeImg.mimeType : "";
-
-        return fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            message: combinedPrompt,
-            mode: currentMode,
-            lang: langSelectEl.value || "پښتو",
-            imageBase64: imgB64,
-            imageMimeType: imgMime
-          })
-        })
-          .then(function (res) { return res.json(); })
-          .then(function (data) {
-            loadingBubble.remove();
-            var replyText = (data && data.reply) ? data.reply : "ځواب ترلاسه نه شو.";
-            var prov = (data && data.provider) ? data.provider : "";
-            histories[currentMode].push({ text: replyText, role: "bot", provider: prov, imgUrl: "" });
-            chatEl.appendChild(createBubble(replyText, "bot", prov, ""));
-            if (speakReply || callActive) speakText(replyText);
-            chatEl.scrollTop = chatEl.scrollHeight;
-          })
-          .catch(function () {
-            loadingBubble.remove();
-            var errText = "❌ له سرور سره اړیکه پرې شوه.";
-            histories[currentMode].push({ text: errText, role: "bot", provider: "", imgUrl: "" });
-            chatEl.appendChild(createBubble(errText, "bot", "", ""));
-            chatEl.scrollTop = chatEl.scrollHeight;
-          });
-      }
-
-      document.getElementById("openMenuBtn").addEventListener("click", function () { toggleDrawer(true); });
-      backdropEl.addEventListener("click", function () { toggleDrawer(false); });
-      document.getElementById("imgUploadBtn").addEventListener("click", function () { imageInputEl.click(); });
-      document.getElementById("audioUploadBtn").addEventListener("click", function () { audioInputEl.click(); });
-      callBtnEl.addEventListener("click", toggleVoiceCall);
-      document.getElementById("clearBtn").addEventListener("click", function () {
-        histories[currentMode] = [];
-        toggleDrawer(false);
-        renderModeView();
-      });
-      document.getElementById("themeBtn").addEventListener("click", toggleTheme);
-
-      var navButtons = document.querySelectorAll(".nav-item[data-mode]");
-      for (var k = 0; k < navButtons.length; k++) {
-        navButtons[k].addEventListener("click", function () {
-          switchMode(this.getAttribute("data-mode"));
+    inAudEl.onchange = function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      var lg = langSelEl.value || "پښتو";
+      if (f.type && f.type.indexOf("audio/") === 0) {
+        pFile = "غږیز فایل (" + f.name + ") د " + lg + " ژباړې لپاره.";
+        renderAtt();
+      } else {
+        f.text().then(function (txt) {
+          pFile = "فایل (" + f.name + ") د " + lg + " ژباړې لپاره:\n" + txt.slice(0, 1800);
+          renderAtt();
         });
       }
+      e.target.value = "";
+    };
 
-      formEl.addEventListener("submit", function (e) {
-        e.preventDefault();
-        var text = inputEl.value.trim();
-        if (!text && !pendingImage && !pendingFileSummary) return;
-        inputEl.value = "";
-        sendMessageText(text, false);
-      });
+    function speak(t) {
+      if (!("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(t);
+        u.lang = "ps-AF";
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
 
-      renderModeView();
-    })();
+    btnCallEl.onclick = function () {
+      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        pushMsg("په دې براوزر کې ژوندی غږیز زنګ نشته؛ متن یا غږیز فایل وکاروئ.", "bot", "", "");
+        return;
+      }
+      if (!calling) {
+        calling = true;
+        btnCallEl.className = "tbtn calling";
+        btnCallEl.textContent = "📴 زنګ بندول";
+        rec = new SR();
+        rec.lang = "ps-AF";
+        rec.interimResults = false;
+        rec.onresult = function (ev) {
+          var sp = (ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || "";
+          if (sp.trim()) sendMsg(sp.trim(), true);
+        };
+        rec.onend = function () {
+          if (calling && rec) { try { rec.start(); } catch (e) {} }
+        };
+        try { rec.start(); } catch (e) {}
+      } else {
+        calling = false;
+        btnCallEl.className = "tbtn";
+        btnCallEl.textContent = "📞 زنګ / خبرې";
+        if (rec) { try { rec.stop(); } catch (e) {} }
+        if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+      }
+    };
+
+    function makeBubble(text, role, prov, imgUrl) {
+      var d = document.createElement("div");
+      d.className = "msg " + role;
+      if (imgUrl) {
+        var im = document.createElement("img");
+        im.src = imgUrl;
+        im.className = "prev-img";
+        d.appendChild(im);
+      }
+      var tx = document.createElement("div");
+      tx.textContent = text;
+      d.appendChild(tx);
+      if (prov && role === "bot") {
+        var m = document.createElement("div");
+        m.className = "meta";
+        m.textContent = "سرچینه: " + prov;
+        d.appendChild(m);
+      }
+      return d;
+    }
+
+    function pushMsg(text, role, prov, imgUrl) {
+      var w = document.getElementById("welcome");
+      if (w) w.remove();
+      hist[mode].push({ t: text, r: role, p: prov || "", i: imgUrl || "" });
+      chatEl.appendChild(makeBubble(text, role, prov || "", imgUrl || ""));
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    function drawView() {
+      var c = CFG[mode];
+      pTitleEl.textContent = c.t;
+      pSubEl.textContent = c.s;
+      inpEl.placeholder = c.ph;
+      langSelEl.style.display = c.l ? "inline-block" : "none";
+
+      var ns = document.querySelectorAll(".nbtn");
+      for (var k = 0; k < ns.length; k++) {
+        ns[k].className = ns[k].getAttribute("data-m") === mode ? "nbtn active" : "nbtn";
+      }
+
+      chatEl.innerHTML = "";
+      var arr = hist[mode];
+      if (!arr.length) {
+        var w = document.createElement("div");
+        w.id = "welcome";
+        var orb = document.createElement("div");
+        orb.className = "orb";
+        var br = document.createElement("div");
+        br.className = "brand";
+        br.textContent = "Turab Erfan";
+        var ws = document.createElement("div");
+        ws.className = "wsub";
+        ws.textContent = c.ws;
+        var sl = document.createElement("div");
+        sl.className = "sug-list";
+        for (var i = 0; i < c.q.length; i++) {
+          (function (qt) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "sug-btn";
+            b.textContent = qt;
+            b.onclick = function () { sendMsg(qt, false); };
+            sl.appendChild(b);
+          })(c.q[i]);
+        }
+        w.appendChild(orb);
+        w.appendChild(br);
+        w.appendChild(ws);
+        w.appendChild(sl);
+        chatEl.appendChild(w);
+      } else {
+        for (var j = 0; j < arr.length; j++) {
+          chatEl.appendChild(makeBubble(arr[j].t, arr[j].r, arr[j].p, arr[j].i));
+        }
+        chatEl.scrollTop = chatEl.scrollHeight;
+      }
+    }
+
+    function sendMsg(text, doSpeak) {
+      var cl = String(text || "").trim();
+      var img = pImg;
+      var fl = pFile;
+      if (!cl && !img && !fl) return;
+
+      var parts = [];
+      if (cl) parts.push(cl);
+      if (fl) parts.push(fl);
+      if (img) parts.push("عکس (" + img.name + ") اپلوډ شو. منځپانګه یا متن یې وګورئ او ځواب ورکړئ.");
+      var prompt = parts.join("\n\n");
+
+      var showTxt = cl || (img ? "عکس ولېږل شو" : "فایل د ژباړې لپاره ولېږل شو");
+      var showImg = img ? img.url : "";
+
+      pushMsg(showTxt, "user", "", showImg);
+      pImg = null;
+      pFile = "";
+      renderAtt();
+
+      var ld = makeBubble("ځواب چمتو کېږي...", "bot", "", "");
+      chatEl.appendChild(ld);
+      chatEl.scrollTop = chatEl.scrollHeight;
+
+      var b64 = img && img.url ? (img.url.split(",")[1] || "") : "";
+      var mime = img ? img.mime : "";
+
+      fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: prompt,
+          mode: mode,
+          lang: langSelEl.value || "پښتو",
+          imageBase64: b64,
+          imageMimeType: mime
+        })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          ld.remove();
+          var rep = (d && d.reply) ? d.reply : "ځواب ترلاسه نه شو.";
+          var pv = (d && d.provider) ? d.provider : "";
+          pushMsg(rep, "bot", pv, "");
+          if (doSpeak || calling) speak(rep);
+        })
+        .catch(function () {
+          ld.remove();
+          pushMsg("❌ له سرور سره اړیکه پرې شوه.", "bot", "", "");
+        });
+    }
+
+    document.getElementById("menuOpen").onclick = function () { setDrawer(true); };
+    backdropEl.onclick = function () { setDrawer(false); };
+    document.getElementById("btnImg").onclick = function () { inImgEl.click(); };
+    document.getElementById("btnAud").onclick = function () { inAudEl.click(); };
+    document.getElementById("btnClear").onclick = function () {
+      hist[mode] = [];
+      setDrawer(false);
+      drawView();
+    };
+    document.getElementById("btnTheme").onclick = function () {
+      document.body.classList.toggle("dark");
+    };
+
+    var navBtns = document.querySelectorAll(".nbtn");
+    for (var mIdx = 0; mIdx < navBtns.length; mIdx++) {
+      navBtns[mIdx].onclick = function () {
+        mode = this.getAttribute("data-m");
+        setDrawer(false);
+        drawView();
+      };
+    }
+
+    formEl.onsubmit = function (e) {
+      e.preventDefault();
+      var v = inpEl.value.trim();
+      if (!v && !pImg && !pFile) return;
+      inpEl.value = "";
+      sendMsg(v, false);
+    };
+
+    drawView();
   </script>
 </body>
 </html>`;
+
+const CHAT_HTML = RAW_HTML.split("</script>").join(END_SCRIPT);
 
 async function generateReplyWithFallback(prompt, systemInstruction, env, imageData) {
   const errors = [];
