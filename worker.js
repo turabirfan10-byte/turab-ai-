@@ -1,9 +1,9 @@
 async function generateReplyWithFallback(prompt, systemInstruction, env) {
   const errors = [];
 
-  // ۱. لومړی انتخاب: Gemini (لوړ حد لرونکی ماډل لومړی)
+  // ۱. لومړی انتخاب: Gemini (د زیاتو پوښتنو لپاره gemini-3.5-flash-lite لومړی)
   if (env.GEMINI_API_KEY) {
-    const geminiModels = ["gemini-2.5-flash-lite", "gemini-2.5-flash"];
+    const geminiModels = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
 
     for (const model of geminiModels) {
       try {
@@ -152,4 +152,4 @@ export default {
       headers: { "Content-Type": "text/plain; charset=utf-8" }
     });
   }
-};
+}; 
