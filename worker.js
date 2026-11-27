@@ -510,6 +510,7 @@ const CHAT_HTML = `<!DOCTYPE html>
     let pendingFileSummary = "";
     let callActive = false;
     let recognition = null;
+    let userScrolledUp = false;
 
     function loadSavedHistories() {
       const empty = { chat: [], translate: [], write: [], image: [], qa: [] };
@@ -555,16 +556,21 @@ const CHAT_HTML = `<!DOCTYPE html>
     const attachBarEl = document.getElementById("attachmentBar");
     const callBtnEl = document.getElementById("callBtn");
 
-    function scrollToBottom(smooth = false) {
+    chatEl.addEventListener("scroll", () => {
+      const distFromBottom = chatEl.scrollHeight - chatEl.scrollTop - chatEl.clientHeight;
+      userScrolledUp = distFromBottom > 90;
+    }, { passive: true });
+
+    function jumpToBottom(force = false) {
+      if (!force && userScrolledUp) return;
+      userScrolledUp = false;
       requestAnimationFrame(() => {
-        if (smooth) {
-          chatEl.scrollTo({ top: chatEl.scrollHeight, behavior: "smooth" });
-        } else {
-          chatEl.scrollTop = chatEl.scrollHeight;
-        }
+        chatEl.scrollTop = chatEl.scrollHeight;
         setTimeout(() => {
-          chatEl.scrollTop = chatEl.scrollHeight;
-        }, 60);
+          if (!userScrolledUp || force) {
+            chatEl.scrollTop = chatEl.scrollHeight;
+          }
+        }, 80);
       });
     }
 
@@ -746,7 +752,7 @@ const CHAT_HTML = `<!DOCTYPE html>
       histories[currentMode].push({ text, role, imgUrl });
       saveHistories();
       chatEl.appendChild(createBubble(text, role, imgUrl));
-      scrollToBottom(true);
+      jumpToBottom(true);
     }
 
     function renderModeView() {
@@ -762,6 +768,7 @@ const CHAT_HTML = `<!DOCTYPE html>
       });
 
       chatEl.innerHTML = "";
+      userScrolledUp = false;
       const items = histories[currentMode];
       if (!items.length) {
         renderWelcome(cfg);
@@ -769,7 +776,7 @@ const CHAT_HTML = `<!DOCTYPE html>
         items.forEach((item) => {
           chatEl.appendChild(createBubble(item.text, item.role, item.imgUrl || ""));
         });
-        scrollToBottom(false);
+        jumpToBottom(true);
       }
     }
 
@@ -809,7 +816,7 @@ const CHAT_HTML = `<!DOCTYPE html>
       histories[currentMode].push({ text: displayUserText, role: "user", imgUrl: imgPreviewUrl });
       saveHistories();
       chatEl.appendChild(createBubble(displayUserText, "user", imgPreviewUrl));
-      scrollToBottom(true);
+      jumpToBottom(true);
 
       pendingImage = null;
       pendingFileSummary = "";
@@ -817,7 +824,7 @@ const CHAT_HTML = `<!DOCTYPE html>
 
       const loadingBubble = createBubble("ځواب چمتو کېږي...", "bot");
       chatEl.appendChild(loadingBubble);
-      scrollToBottom(true);
+      jumpToBottom(true);
 
       try {
         const res = await fetch("/api/chat", {
@@ -838,6 +845,7 @@ const CHAT_HTML = `<!DOCTYPE html>
         histories[currentMode].push({ text: replyText, role: "bot" });
         saveHistories();
         chatEl.appendChild(createBubble(replyText, "bot"));
+        jumpToBottom(true);
 
         if (speakReply || callActive) {
           speakText(replyText);
@@ -848,8 +856,8 @@ const CHAT_HTML = `<!DOCTYPE html>
         histories[currentMode].push({ text: errText, role: "bot" });
         saveHistories();
         chatEl.appendChild(createBubble(errText, "bot"));
+        jumpToBottom(true);
       }
-      scrollToBottom(true);
     }
 
     formEl.addEventListener("submit", async (e) => {
