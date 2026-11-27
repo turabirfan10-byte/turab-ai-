@@ -28,7 +28,7 @@ const CHAT_HTML = `<!DOCTYPE html>
       --user-text: #ffffff;
     }
     * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
-    body {
+    html, body {
       margin: 0;
       background: var(--bg);
       color: var(--text);
@@ -36,6 +36,7 @@ const CHAT_HTML = `<!DOCTYPE html>
       flex-direction: column;
       height: 100dvh;
       overflow: hidden;
+      overscroll-behavior: none;
       transition: background 0.2s ease, color 0.2s ease;
     }
     header {
@@ -61,6 +62,22 @@ const CHAT_HTML = `<!DOCTYPE html>
       font-size: 13px;
       outline: none;
     }
+    .refresh-btn {
+      height: 38px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
     .menu-btn {
       width: 38px;
       height: 38px;
@@ -79,7 +96,8 @@ const CHAT_HTML = `<!DOCTYPE html>
       min-height: 0;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      overscroll-behavior: contain;
+      overscroll-behavior-y: none;
+      touch-action: pan-y;
       padding: 18px 16px 24px;
       display: flex;
       flex-direction: column;
@@ -387,6 +405,7 @@ const CHAT_HTML = `<!DOCTYPE html>
         <option value="عربي">عربي</option>
         <option value="اردو">اردو</option>
       </select>
+      <button class="refresh-btn" type="button" onclick="refreshPageNow()" aria-label="ریفرش">↻ ریفرش</button>
       <button class="menu-btn" type="button" onclick="toggleDrawer(true)" aria-label="مینو">☰</button>
     </div>
   </header>
@@ -510,7 +529,7 @@ const CHAT_HTML = `<!DOCTYPE html>
     let pendingFileSummary = "";
     let callActive = false;
     let recognition = null;
-    let userScrolledUp = false;
+    let isAutoScrolling = false;
 
     function loadSavedHistories() {
       const empty = { chat: [], translate: [], write: [], image: [], qa: [] };
@@ -556,23 +575,29 @@ const CHAT_HTML = `<!DOCTYPE html>
     const attachBarEl = document.getElementById("attachmentBar");
     const callBtnEl = document.getElementById("callBtn");
 
-    chatEl.addEventListener("scroll", () => {
-      const distFromBottom = chatEl.scrollHeight - chatEl.scrollTop - chatEl.clientHeight;
-      userScrolledUp = distFromBottom > 90;
-    }, { passive: true });
+    function refreshPageNow() {
+      window.location.reload();
+    }
 
-    function jumpToBottom(force = false) {
-      if (!force && userScrolledUp) return;
-      userScrolledUp = false;
+    function scrollAllLinesToBottom() {
+      isAutoScrolling = true;
+      chatEl.scrollTop = chatEl.scrollHeight;
       requestAnimationFrame(() => {
         chatEl.scrollTop = chatEl.scrollHeight;
         setTimeout(() => {
-          if (!userScrolledUp || force) {
-            chatEl.scrollTop = chatEl.scrollHeight;
-          }
-        }, 80);
+          chatEl.scrollTop = chatEl.scrollHeight;
+          isAutoScrolling = false;
+        }, 100);
       });
     }
+
+    chatEl.addEventListener("pointerdown", () => {
+      isAutoScrolling = false;
+    }, { passive: true });
+
+    chatEl.addEventListener("touchstart", () => {
+      isAutoScrolling = false;
+    }, { passive: true });
 
     function toggleDrawer(open) {
       drawerEl.classList.toggle("open", open);
@@ -752,7 +777,7 @@ const CHAT_HTML = `<!DOCTYPE html>
       histories[currentMode].push({ text, role, imgUrl });
       saveHistories();
       chatEl.appendChild(createBubble(text, role, imgUrl));
-      jumpToBottom(true);
+      scrollAllLinesToBottom();
     }
 
     function renderModeView() {
@@ -768,7 +793,6 @@ const CHAT_HTML = `<!DOCTYPE html>
       });
 
       chatEl.innerHTML = "";
-      userScrolledUp = false;
       const items = histories[currentMode];
       if (!items.length) {
         renderWelcome(cfg);
@@ -776,7 +800,7 @@ const CHAT_HTML = `<!DOCTYPE html>
         items.forEach((item) => {
           chatEl.appendChild(createBubble(item.text, item.role, item.imgUrl || ""));
         });
-        jumpToBottom(true);
+        scrollAllLinesToBottom();
       }
     }
 
@@ -816,7 +840,7 @@ const CHAT_HTML = `<!DOCTYPE html>
       histories[currentMode].push({ text: displayUserText, role: "user", imgUrl: imgPreviewUrl });
       saveHistories();
       chatEl.appendChild(createBubble(displayUserText, "user", imgPreviewUrl));
-      jumpToBottom(true);
+      scrollAllLinesToBottom();
 
       pendingImage = null;
       pendingFileSummary = "";
@@ -824,7 +848,7 @@ const CHAT_HTML = `<!DOCTYPE html>
 
       const loadingBubble = createBubble("ځواب چمتو کېږي...", "bot");
       chatEl.appendChild(loadingBubble);
-      jumpToBottom(true);
+      scrollAllLinesToBottom();
 
       try {
         const res = await fetch("/api/chat", {
@@ -845,7 +869,7 @@ const CHAT_HTML = `<!DOCTYPE html>
         histories[currentMode].push({ text: replyText, role: "bot" });
         saveHistories();
         chatEl.appendChild(createBubble(replyText, "bot"));
-        jumpToBottom(true);
+        scrollAllLinesToBottom();
 
         if (speakReply || callActive) {
           speakText(replyText);
@@ -856,7 +880,7 @@ const CHAT_HTML = `<!DOCTYPE html>
         histories[currentMode].push({ text: errText, role: "bot" });
         saveHistories();
         chatEl.appendChild(createBubble(errText, "bot"));
-        jumpToBottom(true);
+        scrollAllLinesToBottom();
       }
     }
 
