@@ -96,9 +96,10 @@ const CHAT_HTML = `<!DOCTYPE html>
       min-height: 0;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      overscroll-behavior-y: none;
+      overscroll-behavior: contain;
       touch-action: pan-y;
-      padding: 18px 16px 24px;
+      overflow-anchor: auto;
+      padding: 18px 16px 32px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -212,7 +213,7 @@ const CHAT_HTML = `<!DOCTYPE html>
     }
     .input-wrap {
       background: var(--bg);
-      padding: 8px 14px 14px;
+      padding: 8px 14px 20px;
       flex-shrink: 0;
     }
     .tool-row {
@@ -296,7 +297,7 @@ const CHAT_HTML = `<!DOCTYPE html>
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 18px 14px;
+      padding: 18px 14px 28px;
       transition: right 0.22s ease;
     }
     aside.drawer.open { right: 0; }
@@ -377,6 +378,7 @@ const CHAT_HTML = `<!DOCTYPE html>
       grid-template-columns: 1fr 1fr;
       gap: 8px;
       padding-top: 12px;
+      margin-bottom: 10px;
       border-top: 1px solid var(--border);
     }
     .foot-btn {
@@ -529,8 +531,6 @@ const CHAT_HTML = `<!DOCTYPE html>
     let pendingFileSummary = "";
     let callActive = false;
     let recognition = null;
-    let isAutoScrolling = false;
-    let lastTouchY = 0;
 
     function loadSavedHistories() {
       const empty = { chat: [], translate: [], write: [], image: [], qa: [] };
@@ -581,43 +581,16 @@ const CHAT_HTML = `<!DOCTYPE html>
     }
 
     function scrollAllLinesToBottom() {
-      isAutoScrolling = true;
-      chatEl.scrollTop = chatEl.scrollHeight;
+      const goDown = () => {
+        chatEl.scrollTop = Math.max(0, chatEl.scrollHeight - chatEl.clientHeight);
+      };
+      goDown();
       requestAnimationFrame(() => {
-        chatEl.scrollTop = chatEl.scrollHeight;
-        setTimeout(() => {
-          chatEl.scrollTop = chatEl.scrollHeight;
-          isAutoScrolling = false;
-        }, 100);
+        goDown();
+        setTimeout(goDown, 60);
+        setTimeout(goDown, 180);
       });
     }
-
-    chatEl.addEventListener("pointerdown", () => {
-      isAutoScrolling = false;
-    }, { passive: true });
-
-    chatEl.addEventListener("touchstart", (e) => {
-      isAutoScrolling = false;
-      if (e.touches && e.touches.length) {
-        lastTouchY = e.touches[0].clientY;
-      }
-    }, { passive: true });
-
-    chatEl.addEventListener("touchmove", (e) => {
-      if (!e.touches || !e.touches.length) return;
-      const curY = e.touches[0].clientY;
-      const pullingDown = curY > lastTouchY;
-      lastTouchY = curY;
-      if (pullingDown && chatEl.scrollTop <= 0) {
-        e.preventDefault();
-      }
-    }, { passive: false });
-
-    document.addEventListener("touchmove", (e) => {
-      if (!chatEl.contains(e.target)) {
-        e.preventDefault();
-      }
-    }, { passive: false });
 
     function toggleDrawer(open) {
       drawerEl.classList.toggle("open", open);
