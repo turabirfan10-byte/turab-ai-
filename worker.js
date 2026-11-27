@@ -5,34 +5,72 @@ const CHAT_HTML = `<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Turab Erfan</title>
   <style>
+    :root {
+      --bg: #f7f8fc;
+      --surface: #ffffff;
+      --surface-soft: #f3f4f6;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #3b82f6;
+      --user-bg: #4f46e5;
+      --user-text: #ffffff;
+    }
+    body.dark {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-soft: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #3b82f6;
+      --user-bg: #4f46e5;
+      --user-text: #ffffff;
+    }
     * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
     body {
       margin: 0;
-      background: #f7f8fc;
-      color: #111827;
+      background: var(--bg);
+      color: var(--text);
       display: flex;
       flex-direction: column;
       height: 100vh;
+      transition: background 0.2s ease, color 0.2s ease;
     }
     header {
-      background: #ffffff;
-      border-bottom: 1px solid #eceef4;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
       padding: 12px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
     }
-    .header-title { font-weight: bold; font-size: 16px; color: #111827; }
-    .header-sub { font-size: 12px; color: #6b7280; margin-top: 2px; }
-    .header-actions { display: flex; gap: 8px; align-items: center; }
-    .clear-btn {
-      background: #f3f4f6;
-      color: #374151;
-      border: 1px solid #e5e7eb;
+    .header-info { flex: 1; min-width: 0; }
+    .header-title { font-weight: bold; font-size: 16px; color: var(--text); }
+    .header-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .header-controls { display: flex; align-items: center; gap: 8px; }
+    select.lang-select {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
       padding: 6px 10px;
-      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+    }
+    .menu-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 18px;
       cursor: pointer;
-      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     #chat {
       flex: 1;
@@ -50,7 +88,7 @@ const CHAT_HTML = `<!DOCTYPE html>
       flex-direction: column;
       align-items: center;
       text-align: center;
-      padding: 10px 4px;
+      padding: 8px 4px;
     }
     .orb {
       width: 112px;
@@ -61,15 +99,16 @@ const CHAT_HTML = `<!DOCTYPE html>
       margin-bottom: 16px;
     }
     .brand-name {
-      font-size: 24px;
+      font-size: 26px;
       font-weight: bold;
-      color: #111827;
+      color: #2563eb;
       margin-bottom: 8px;
     }
+    body.dark .brand-name { color: #60a5fa; }
     .welcome-sub {
       font-size: 13px;
-      color: #6b7280;
-      line-height: 1.6;
+      color: var(--muted);
+      line-height: 1.65;
       margin-bottom: 18px;
     }
     .suggestions {
@@ -80,18 +119,18 @@ const CHAT_HTML = `<!DOCTYPE html>
     }
     .suggestion-btn {
       width: 100%;
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 14px;
       padding: 13px 16px;
       font-size: 14px;
-      color: #1f2937;
+      color: var(--text);
       cursor: pointer;
       text-align: center;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
       transition: background 0.15s ease;
     }
-    .suggestion-btn:hover { background: #f3f4f6; }
+    .suggestion-btn:hover { background: var(--surface-soft); }
     .msg {
       max-width: 85%;
       padding: 11px 15px;
@@ -103,29 +142,29 @@ const CHAT_HTML = `<!DOCTYPE html>
     }
     .user {
       align-self: flex-start;
-      background: #4f46e5;
-      color: #ffffff;
+      background: var(--user-bg);
+      color: var(--user-text);
       border-bottom-right-radius: 4px;
     }
     .bot {
       align-self: flex-end;
-      background: #ffffff;
-      color: #111827;
-      border: 1px solid #e5e7eb;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
       border-bottom-left-radius: 4px;
     }
     .meta {
       font-size: 11px;
-      color: #6b7280;
+      color: var(--muted);
       margin-top: 6px;
     }
     .input-wrap {
-      background: #f7f8fc;
+      background: var(--bg);
       padding: 10px 14px 14px;
     }
     form {
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 24px;
       padding: 6px 8px 6px 14px;
       display: flex;
@@ -139,14 +178,14 @@ const CHAT_HTML = `<!DOCTYPE html>
       outline: none;
       background: transparent;
       font-size: 14px;
-      color: #111827;
+      color: var(--text);
       padding: 6px 4px;
     }
     button.send {
       width: 40px;
       height: 40px;
       border-radius: 50%;
-      background: #3b82f6;
+      background: var(--accent);
       color: #ffffff;
       border: none;
       cursor: pointer;
@@ -156,31 +195,121 @@ const CHAT_HTML = `<!DOCTYPE html>
       font-size: 16px;
       flex-shrink: 0;
     }
+
+    /* Drawer Menu */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      z-index: 40;
+    }
+    .drawer-backdrop.open { display: block; }
+    aside.drawer {
+      position: fixed;
+      top: 0;
+      right: -300px;
+      width: 285px;
+      max-width: 85vw;
+      height: 100vh;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 14px;
+      transition: right 0.22s ease;
+    }
+    aside.drawer.open { right: 0; }
+    .drawer-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 20px;
+      font-weight: bold;
+      color: #2563eb;
+      padding: 4px 6px 16px;
+    }
+    body.dark .drawer-brand { color: #60a5fa; }
+    .drawer-spark {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #38bdf8, #4f46e5);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .nav-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 12px;
+      cursor: pointer;
+      text-align: right;
+    }
+    .nav-item.active {
+      background: rgba(59, 130, 246, 0.12);
+      color: #2563eb;
+    }
+    body.dark .nav-item.active {
+      background: rgba(59, 130, 246, 0.22);
+      color: #93c5fd;
+    }
+    .drawer-footer {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .foot-btn {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
   <header>
-    <div>
-      <div class="header-title">چټ</div>
-      <div class="header-sub">له محترم ښاغلي انجنیر توراب عرفان سره خبرې وکړئ</div>
+    <div class="header-info">
+      <div id="pageTitle" class="header-title">چټ</div>
+      <div id="pageSub" class="header-sub">له محترم ښاغلي انجنیر توراب عرفان سره خبرې وکړئ</div>
     </div>
-    <div class="header-actions">
-      <button class="clear-btn" type="button" onclick="clearChat()">نوی چټ</button>
+    <div class="header-controls">
+      <select id="translateLang" class="lang-select" style="display:none;">
+        <option value="پښتو">پښتو</option>
+        <option value="دری">دری</option>
+        <option value="انګلیسي">انګلیسي</option>
+        <option value="عربي">عربي</option>
+        <option value="اردو">اردو</option>
+      </select>
+      <button class="menu-btn" type="button" onclick="toggleDrawer(true)" aria-label="مینو">☰</button>
     </div>
   </header>
 
-  <div id="chat">
-    <div id="welcome">
-      <div class="orb"></div>
-      <div class="brand-name">Turab Erfan</div>
-      <div class="welcome-sub">له محترم ښاغلي انجنیر توراب عرفان سره خبرې وکړئ. لاندې یو مثال وټاکئ یا خپله پوښتنه ولیکئ.</div>
-      <div class="suggestions">
-        <button class="suggestion-btn" type="button" onclick="sendQuick('سلامونه، څنګه یی؟')">سلامونه، څنګه یی؟</button>
-        <button class="suggestion-btn" type="button" onclick="sendQuick('د ژوند د بریا لپاره درې مهمې لارې کومې دي؟')">د ژوند د بریا لپاره درې مهمې لارې کومې دي؟</button>
-        <button class="suggestion-btn" type="button" onclick="sendQuick('د افغانستان په اړه لنډ معلومات راکړه')">د افغانستان په اړه لنډ معلومات راکړه</button>
-      </div>
-    </div>
-  </div>
+  <div id="chat"></div>
 
   <div class="input-wrap">
     <form id="chatForm">
@@ -189,20 +318,151 @@ const CHAT_HTML = `<!DOCTYPE html>
     </form>
   </div>
 
+  <div id="drawerBackdrop" class="drawer-backdrop" onclick="toggleDrawer(false)"></div>
+  <aside id="drawer" class="drawer">
+    <div>
+      <div class="drawer-brand">
+        <span>Turab Erfan</span>
+        <span class="drawer-spark">✦</span>
+      </div>
+      <div class="nav-list">
+        <button id="nav-chat" class="nav-item active" type="button" onclick="switchMode('chat')">💬 <span>چټ</span></button>
+        <button id="nav-translate" class="nav-item" type="button" onclick="switchMode('translate')">🌐 <span>ژباړه</span></button>
+        <button id="nav-write" class="nav-item" type="button" onclick="switchMode('write')">✍️ <span>لیکل</span></button>
+        <button id="nav-image" class="nav-item" type="button" onclick="switchMode('image')">🎨 <span>انځور</span></button>
+        <button id="nav-qa" class="nav-item" type="button" onclick="switchMode('qa')">🧠 <span>پوښتنې او ځوابونه</span></button>
+      </div>
+    </div>
+    <div class="drawer-footer">
+      <button class="foot-btn" type="button" onclick="clearCurrentMode()">🗑️ پاکول</button>
+      <button class="foot-btn" type="button" onclick="toggleTheme()">◐ رنګ</button>
+    </div>
+  </aside>
+
   <script>
+    const MODES = {
+      chat: {
+        title: "چټ",
+        sub: "له محترم ښاغلي انجنیر توراب عرفان سره خبرې وکړئ",
+        welcomeSub: "له محترم ښاغلي انجنیر توراب عرفان سره خبرې وکړئ. لاندې یو مثال وټاکئ یا خپله پوښتنه ولیکئ.",
+        placeholder: "خپله پوښتنه ولیکئ...",
+        showLang: false,
+        suggestions: [
+          "سلامونه، څنګه یی؟",
+          "د ژوند د بریا لپاره درې مهمې لارې کومې دي؟",
+          "د افغانستان په اړه لنډ معلومات راکړه"
+        ]
+      },
+      translate: {
+        title: "ژباړه",
+        sub: "په هره ژبه ژباړه",
+        welcomeSub: "په هره ژبه ژباړه. لاندې یو مثال وټاکئ یا خپله پوښتنه ولیکئ.",
+        placeholder: "هغه متن ولیکئ چې ژباړل یې غواړئ...",
+        showLang: true,
+        suggestions: [
+          "زه جهاد ته ځم",
+          "Hello, how are you today?",
+          "زه خروار ولسوالي ته ځم"
+        ]
+      },
+      write: {
+        title: "لیکل",
+        sub: "مقاله، لیک، شعر او نور",
+        welcomeSub: "مقاله، لیک، شعر او نور. لاندې یو مثال وټاکئ یا خپله پوښتنه ولیکئ.",
+        placeholder: "څه ولیکم؟",
+        showLang: false,
+        suggestions: [
+          "د زرمت په اړه مقاله ولیکه",
+          "د یو شرکت په اړه رسمي ایمیل ولیکه",
+          "د سوشل مدیا په اړه دقیق معلومات"
+        ]
+      },
+      image: {
+        title: "انځور",
+        sub: "د AI په مرسته انځور جوړول",
+        welcomeSub: "د AI په مرسته انځور جوړول. لاندې یو مثال وټاکئ یا خپله پوښتنه ولیکئ.",
+        placeholder: "هغه انځور تشریح کړئ چې غواړئ...",
+        showLang: false,
+        suggestions: [
+          "د امیر المومنین ملا محمد عمر مجاهد رحمه الله عکس",
+          "د افغانستان غرنۍ سیمې عکس",
+          "د زرمت ولسوالۍ ښایسته عکس"
+        ]
+      },
+      qa: {
+        title: "پوښتنې او ځوابونه",
+        sub: "د هر موضوع په اړه چټک ځوابونه",
+        welcomeSub: "د هر موضوع په اړه چټک ځوابونه. لاندې یو مثال وټاکئ یا خپله پوښتنه ولیکئ.",
+        placeholder: "پوښتنه وکړئ...",
+        showLang: false,
+        suggestions: [
+          "د اسلام څو بناوې دي؟",
+          "د افغانستان اسلامي امارت کله رامنځته شو؟",
+          "افغانستان څو ولایتونه لري؟",
+          "افغانستان څومره مساحت لري؟"
+        ]
+      }
+    };
+
+    let currentMode = "chat";
+    const histories = {
+      chat: [],
+      translate: [],
+      write: [],
+      image: [],
+      qa: []
+    };
+
     const chatEl = document.getElementById("chat");
     const formEl = document.getElementById("chatForm");
     const inputEl = document.getElementById("msgInput");
+    const pageTitleEl = document.getElementById("pageTitle");
+    const pageSubEl = document.getElementById("pageSub");
+    const langSelectEl = document.getElementById("translateLang");
+    const drawerEl = document.getElementById("drawer");
+    const backdropEl = document.getElementById("drawerBackdrop");
 
-    const initialWelcomeHTML = document.getElementById("welcome").outerHTML;
-
-    function removeWelcomeIfPresent() {
-      const w = document.getElementById("welcome");
-      if (w) w.remove();
+    function toggleDrawer(open) {
+      drawerEl.classList.toggle("open", open);
+      backdropEl.classList.toggle("open", open);
     }
 
-    function addMessage(text, role, provider = "") {
-      removeWelcomeIfPresent();
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+    }
+
+    function renderWelcome(cfg) {
+      const wrap = document.createElement("div");
+      wrap.id = "welcome";
+
+      const orb = document.createElement("div");
+      orb.className = "orb";
+
+      const brand = document.createElement("div");
+      brand.className = "brand-name";
+      brand.textContent = "Turab Erfan";
+
+      const sub = document.createElement("div");
+      sub.className = "welcome-sub";
+      sub.textContent = cfg.welcomeSub;
+
+      const list = document.createElement("div");
+      list.className = "suggestions";
+
+      cfg.suggestions.forEach((s) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "suggestion-btn";
+        btn.textContent = s;
+        btn.onclick = () => sendMessageText(s);
+        list.appendChild(btn);
+      });
+
+      wrap.append(orb, brand, sub, list);
+      chatEl.appendChild(wrap);
+    }
+
+    function createBubble(text, role, provider = "") {
       const box = document.createElement("div");
       box.className = "msg " + role;
       box.textContent = text;
@@ -212,39 +472,84 @@ const CHAT_HTML = `<!DOCTYPE html>
         m.textContent = "سرچینه: " + provider;
         box.appendChild(m);
       }
-      chatEl.appendChild(box);
-      chatEl.scrollTop = chatEl.scrollHeight;
       return box;
     }
 
-    function clearChat() {
-      chatEl.innerHTML = initialWelcomeHTML;
+    function renderModeView() {
+      const cfg = MODES[currentMode];
+      pageTitleEl.textContent = cfg.title;
+      pageSubEl.textContent = cfg.sub;
+      inputEl.placeholder = cfg.placeholder;
+      langSelectEl.style.display = cfg.showLang ? "inline-block" : "none";
+
+      Object.keys(MODES).forEach((m) => {
+        const navBtn = document.getElementById("nav-" + m);
+        if (navBtn) navBtn.classList.toggle("active", m === currentMode);
+      });
+
+      chatEl.innerHTML = "";
+      const items = histories[currentMode];
+      if (!items.length) {
+        renderWelcome(cfg);
+      } else {
+        items.forEach((item) => {
+          chatEl.appendChild(createBubble(item.text, item.role, item.provider || ""));
+        });
+        chatEl.scrollTop = chatEl.scrollHeight;
+      }
+    }
+
+    function switchMode(mode) {
+      if (!MODES[mode]) return;
+      currentMode = mode;
+      toggleDrawer(false);
+      renderModeView();
+    }
+
+    function clearCurrentMode() {
+      histories[currentMode] = [];
+      toggleDrawer(false);
+      renderModeView();
     }
 
     async function sendMessageText(text) {
       const clean = String(text || "").trim();
       if (!clean) return;
 
-      addMessage(clean, "user");
-      const loadingBox = addMessage("ځواب چمتو کېږي...", "bot");
+      const w = document.getElementById("welcome");
+      if (w) w.remove();
+
+      histories[currentMode].push({ text: clean, role: "user" });
+      chatEl.appendChild(createBubble(clean, "user"));
+
+      const loadingBubble = createBubble("ځواب چمتو کېږي...", "bot");
+      chatEl.appendChild(loadingBubble);
+      chatEl.scrollTop = chatEl.scrollHeight;
 
       try {
         const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: clean, lang: "پښتو" })
+          body: JSON.stringify({
+            message: clean,
+            mode: currentMode,
+            lang: langSelectEl.value || "پښتو"
+          })
         });
         const data = await res.json();
-        loadingBox.remove();
-        addMessage(data.reply || "ځواب ترلاسه نه شو.", "bot", data.provider || "");
-      } catch (err) {
-        loadingBox.remove();
-        addMessage("❌ له سرور سره اړیکه پرې شوه.", "bot");
-      }
-    }
+        loadingBubble.remove();
 
-    function sendQuick(text) {
-      sendMessageText(text);
+        const replyText = data.reply || "ځواب ترلاسه نه شو.";
+        const prov = data.provider || "";
+        histories[currentMode].push({ text: replyText, role: "bot", provider: prov });
+        chatEl.appendChild(createBubble(replyText, "bot", prov));
+      } catch (err) {
+        loadingBubble.remove();
+        const errText = "❌ له سرور سره اړیکه پرې شوه.";
+        histories[currentMode].push({ text: errText, role: "bot" });
+        chatEl.appendChild(createBubble(errText, "bot"));
+      }
+      chatEl.scrollTop = chatEl.scrollHeight;
     }
 
     formEl.addEventListener("submit", async (e) => {
@@ -254,6 +559,8 @@ const CHAT_HTML = `<!DOCTYPE html>
       inputEl.value = "";
       await sendMessageText(text);
     });
+
+    renderModeView();
   </script>
 </body>
 </html>`;
@@ -388,7 +695,18 @@ export default {
           );
         }
 
-        const systemPrompt = `تاسو د توراب عرفان (Turab Erfan AI) هوښیار مرستیال یاست. ځوابونه واضح، ګټور او په ${lang || "پښتو"} ژبه ورکړئ${mode ? ` (حالت: ${mode})` : ""}.`;
+        let modeInstruction = "";
+        if (mode === "translate") {
+          modeInstruction = ` پیغام په دقیقه توګه ${lang || "پښتو"} ژبې ته وژباړئ.`;
+        } else if (mode === "write") {
+          modeInstruction = " د لیکلو، مقالې، لیک یا شعر په ښکلې او منظمې بڼې ځواب ورکړئ.";
+        } else if (mode === "image") {
+          modeInstruction = " د غوښتل شوي انځور بشپړ او روښانه تشریح ولیکئ.";
+        } else if (mode === "qa") {
+          modeInstruction = " پوښتنې ته دقیق، روښانه او لنډ یا مفصل معلومات ورکړئ.";
+        }
+
+        const systemPrompt = `تاسو د توراب عرفان (Turab Erfan AI) هوښیار مرستیال یاست. ځوابونه واضح، ګټور او په ${lang || "پښتو"} ژبه ورکړئ.${modeInstruction}`;
 
         const aiResult = await generateReplyWithFallback(String(message), systemPrompt, env);
 
@@ -409,4 +727,4 @@ export default {
       headers: { "Content-Type": "text/html; charset=utf-8" }
     });
   }
-}; 
+};
