@@ -160,11 +160,6 @@ const CHAT_HTML = `<!DOCTYPE html>
       border: 1px solid var(--border);
       border-bottom-left-radius: 4px;
     }
-    .meta {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 6px;
-    }
     .preview-img {
       max-width: 220px;
       border-radius: 10px;
@@ -431,7 +426,7 @@ const CHAT_HTML = `<!DOCTYPE html>
         <button id="nav-qa" class="nav-item" type="button" onclick="switchMode('qa')">🧠 <span>پوښتنې او ځوابونه</span></button>
       </div>
 
-      <a class="support-btn" href="https://wa.me/0093777179674" target="_blank" rel="noopener noreferrer">
+      <a class="support-btn" href="https://wa.me/93777179674" target="_blank" rel="noopener noreferrer">
         📞 <span>له سپورټ ټیم سره رابطه (0093777179674)</span>
       </a>
     </div>
@@ -542,8 +537,7 @@ const CHAT_HTML = `<!DOCTYPE html>
         Object.keys(histories).forEach((k) => {
           lightweight[k] = histories[k].map((item) => ({
             text: item.text,
-            role: item.role,
-            provider: item.provider || ""
+            role: item.role
           }));
         });
         localStorage.setItem(STORAGE_KEY, JSON.stringify(lightweight));
@@ -731,7 +725,7 @@ const CHAT_HTML = `<!DOCTYPE html>
       chatEl.appendChild(wrap);
     }
 
-    function createBubble(text, role, provider = "", imgUrl = "") {
+    function createBubble(text, role, imgUrl = "") {
       const box = document.createElement("div");
       box.className = "msg " + role;
       if (imgUrl) {
@@ -743,22 +737,15 @@ const CHAT_HTML = `<!DOCTYPE html>
       const txt = document.createElement("div");
       txt.textContent = text;
       box.appendChild(txt);
-
-      if (provider && role === "bot") {
-        const m = document.createElement("div");
-        m.className = "meta";
-        m.textContent = "سرچینه: " + provider;
-        box.appendChild(m);
-      }
       return box;
     }
 
-    function addMessage(text, role, provider = "", imgUrl = "") {
+    function addMessage(text, role, imgUrl = "") {
       const w = document.getElementById("welcome");
       if (w) w.remove();
-      histories[currentMode].push({ text, role, provider, imgUrl });
+      histories[currentMode].push({ text, role, imgUrl });
       saveHistories();
-      chatEl.appendChild(createBubble(text, role, provider, imgUrl));
+      chatEl.appendChild(createBubble(text, role, imgUrl));
       scrollToBottom(true);
     }
 
@@ -780,7 +767,7 @@ const CHAT_HTML = `<!DOCTYPE html>
         renderWelcome(cfg);
       } else {
         items.forEach((item) => {
-          chatEl.appendChild(createBubble(item.text, item.role, item.provider || "", item.imgUrl || ""));
+          chatEl.appendChild(createBubble(item.text, item.role, item.imgUrl || ""));
         });
         scrollToBottom(false);
       }
@@ -821,7 +808,7 @@ const CHAT_HTML = `<!DOCTYPE html>
 
       histories[currentMode].push({ text: displayUserText, role: "user", imgUrl: imgPreviewUrl });
       saveHistories();
-      chatEl.appendChild(createBubble(displayUserText, "user", "", imgPreviewUrl));
+      chatEl.appendChild(createBubble(displayUserText, "user", imgPreviewUrl));
       scrollToBottom(true);
 
       pendingImage = null;
@@ -848,10 +835,9 @@ const CHAT_HTML = `<!DOCTYPE html>
         loadingBubble.remove();
 
         const replyText = data.reply || "ځواب ترلاسه نه شو.";
-        const prov = data.provider || "";
-        histories[currentMode].push({ text: replyText, role: "bot", provider: prov });
+        histories[currentMode].push({ text: replyText, role: "bot" });
         saveHistories();
-        chatEl.appendChild(createBubble(replyText, "bot", prov));
+        chatEl.appendChild(createBubble(replyText, "bot"));
 
         if (speakReply || callActive) {
           speakText(replyText);
@@ -919,7 +905,7 @@ async function generateReplyWithFallback(prompt, systemInstruction, env, imageDa
           const gData = await geminiRes.json();
           const gText = gData?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
           if (gText) {
-            return { reply: gText, provider: `gemini:${model}` };
+            return { reply: gText };
           }
         } else {
           errors.push(`Gemini/${model} (${geminiRes.status})`);
@@ -954,7 +940,7 @@ async function generateReplyWithFallback(prompt, systemInstruction, env, imageDa
         const grData = await groqRes.json();
         const grText = grData?.choices?.[0]?.message?.content?.trim();
         if (grText) {
-          return { reply: grText, provider: "groq" };
+          return { reply: grText };
         }
       } else {
         errors.push(`Groq (${groqRes.status})`);
@@ -988,7 +974,7 @@ async function generateReplyWithFallback(prompt, systemInstruction, env, imageDa
         const orData = await orRes.json();
         const orText = orData?.choices?.[0]?.message?.content?.trim();
         if (orText) {
-          return { reply: orText, provider: "openrouter" };
+          return { reply: orText };
         }
       } else {
         errors.push(`OpenRouter (${orRes.status})`);
@@ -1083,7 +1069,7 @@ export default {
         const aiResult = await generateReplyWithFallback(String(message), systemPrompt, env, imageData);
 
         return new Response(
-          JSON.stringify({ reply: aiResult.reply, provider: aiResult.provider }),
+          JSON.stringify({ reply: aiResult.reply }),
           { status: 200, headers: { "Content-Type": "application/json; charset=utf-8" } }
         );
       } catch (err) {
@@ -1099,4 +1085,4 @@ export default {
       headers: { "Content-Type": "text/html; charset=utf-8" }
     });
   }
-};
+}; 
