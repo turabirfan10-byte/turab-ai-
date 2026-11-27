@@ -328,36 +328,27 @@ const CHAT_HTML = `<!DOCTYPE html>
       background: rgba(59, 130, 246, 0.22);
       color: #93c5fd;
     }
-    .whatsapp-box {
-      margin-top: 12px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
+    .support-btn {
+      margin-top: 10px;
+      width: 100%;
+      border: 1px solid #bbf7d0;
+      background: #dcfce7;
+      color: #166534;
+      padding: 12px 14px;
       border-radius: 14px;
-      padding: 12px;
-      font-size: 12px;
-      line-height: 1.6;
-    }
-    .whatsapp-box input {
-      width: 100%;
-      margin-top: 6px;
-      padding: 7px 9px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 12px;
-    }
-    .whatsapp-box button {
-      margin-top: 8px;
-      width: 100%;
-      padding: 8px;
-      border: none;
-      border-radius: 8px;
-      background: #16a34a;
-      color: #ffffff;
+      font-size: 14px;
       font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
       cursor: pointer;
-      font-size: 12px;
+      text-decoration: none;
+    }
+    body.dark .support-btn {
+      background: rgba(22, 163, 74, 0.2);
+      border-color: rgba(34, 197, 94, 0.4);
+      color: #86efac;
     }
     .drawer-footer {
       display: grid;
@@ -431,13 +422,9 @@ const CHAT_HTML = `<!DOCTYPE html>
         <button id="nav-qa" class="nav-item" type="button" onclick="switchMode('qa')">🧠 <span>پوښتنې او ځوابونه</span></button>
       </div>
 
-      <div class="whatsapp-box">
-        <div><strong>📱 د واتساپ اتومات نښلول</strong></div>
-        <div style="color:var(--muted);">د واتساپ شمېره یا د Webhook لینک ثبت کړئ:</div>
-        <input id="waPhone" type="text" placeholder="د واتساپ شمېره (مثلاً +971...)" />
-        <button type="button" onclick="saveWhatsappConfig()">واتساپ تنظیم خوندي کړئ</button>
-        <div id="waStatus" style="margin-top:6px;color:#16a34a;"></div>
-      </div>
+      <a class="support-btn" href="https://wa.me/93777179674?text=%D8%B3%D9%84%D8%A7%D9%85%D9%88%D9%86%D9%87%D8%8C%20%D9%84%D9%87%20%D8%B3%D9%BE%D9%88%D8%B1%D8%AA%20%D9%BC%DB%8C%D9%85%20%D8%B3%D8%B1%D9%87%20%D8%B1%D8%A7%D8%A8%D8%B7%D9%87%20%DA%A9%D9%88%D9%85" target="_blank" rel="noopener noreferrer">
+        📞 <span>له سپورټ ټیم سره رابطه</span>
+      </a>
     </div>
 
     <div class="drawer-footer">
@@ -512,7 +499,7 @@ const CHAT_HTML = `<!DOCTYPE html>
     };
 
     let currentMode = "chat";
-    let pendingImage = null; // { name, dataUrl, mimeType }
+    let pendingImage = null;
     let pendingFileSummary = "";
     let callActive = false;
     let recognition = null;
@@ -543,14 +530,6 @@ const CHAT_HTML = `<!DOCTYPE html>
 
     function toggleTheme() {
       document.body.classList.toggle("dark");
-    }
-
-    function saveWhatsappConfig() {
-      const phone = document.getElementById("waPhone").value.trim();
-      localStorage.setItem("turab_wa_phone", phone);
-      document.getElementById("waStatus").textContent = phone
-        ? "شمېره خوندي شوه. د اتومات پیغامونو لپاره د /webhook لینک په WhatsApp Cloud API کې تنظیم کړئ."
-        : "مهرباني وکړئ د واتساپ شمېره ولیکئ.";
     }
 
     function renderAttachmentBar() {
@@ -609,9 +588,6 @@ const CHAT_HTML = `<!DOCTYPE html>
       if (file.type.startsWith("audio/")) {
         pendingFileSummary = \`غږیز فایل (\${file.name}) اپلوډ شو. مهرباني وکړئ په غږ کې ویل شوی مطلب د \${langSelectEl.value || "پښتو"} ژبې لپاره تشریح او وژباړئ.\`;
         renderAttachmentBar();
-        if ("webkitSpeechRecognition" in window || "SpeechRecognition" in window) {
-          addMessage("غږیز فایل وټاکل شو. که غواړئ ژوندی غږ واورېدل شي، د «زنګ / خبرې» تڼۍ ووهئ یا متن ولیکئ.", "bot");
-        }
       } else {
         const text = await file.text();
         pendingFileSummary = \`د فایل (\${file.name}) منځپانګه د \${langSelectEl.value || "پښتو"} ژبې ژباړې/مطلب لپاره:\\n\${text.slice(0, 2500)}\`;
@@ -834,9 +810,6 @@ const CHAT_HTML = `<!DOCTYPE html>
       await sendMessageText(text);
     });
 
-    const savedWa = localStorage.getItem("turab_wa_phone");
-    if (savedWa) document.getElementById("waPhone").value = savedWa;
-
     renderModeView();
   </script>
 </body>
@@ -956,54 +929,12 @@ async function generateReplyWithFallback(prompt, systemInstruction, env, imageDa
     }
   }
 
-  throw new Error(`هیڅ AI ځواب ورنکړ (${errors.join(" | ")})`);
+  throw new Error(\`هیڅ AI ځواب ورنکړ (\${errors.join(" | ")})\`);
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-
-    // WhatsApp Cloud API Webhook verification & message handler
-    if (url.pathname === "/webhook") {
-      if (request.method === "GET") {
-        const mode = url.searchParams.get("hub.mode");
-        const token = url.searchParams.get("hub.verify_token");
-        const challenge = url.searchParams.get("hub.challenge");
-        if (mode === "subscribe" && token && env.WHATSAPP_VERIFY_TOKEN && token === env.WHATSAPP_VERIFY_TOKEN) {
-          return new Response(challenge || "", { status: 200 });
-        }
-        return new Response("Forbidden", { status: 403 });
-      }
-
-      if (request.method === "POST") {
-        try {
-          const body = await request.json();
-          const msg = body?.entry?.[0]?.changes?.[0]?.value?.messages?.[0];
-          const from = msg?.from;
-          const textBody = msg?.text?.body;
-
-          if (from && textBody && env.WHATSAPP_TOKEN && env.WHATSAPP_PHONE_NUMBER_ID) {
-            const sys = "تاسو د توراب عرفان (Turab Erfan AI) هوښیار مرستیال یاست. لنډ او ګټور ځواب ورکړئ.";
-            const ai = await generateReplyWithFallback(textBody, sys, env);
-            await fetch(`https://graph.facebook.com/v21.0/${env.WHATSAPP_PHONE_NUMBER_ID}/messages`, {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${env.WHATSAPP_TOKEN}`
-              },
-              body: JSON.stringify({
-                messaging_product: "whatsapp",
-                to: from,
-                text: { body: ai.reply }
-              })
-            });
-          }
-          return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { "Content-Type": "application/json" } });
-        } catch (err) {
-          return new Response(JSON.stringify({ ok: false }), { status: 200, headers: { "Content-Type": "application/json" } });
-        }
-      }
-    }
 
     if (request.method === "POST" && url.pathname === "/api/chat") {
       try {
@@ -1026,7 +957,7 @@ export default {
 
         let modeInstruction = "";
         if (mode === "translate") {
-          modeInstruction = ` پیغام یا د فایل منځپانګه په دقیقه توګه ${lang || "پښتو"} ژبې ته وژباړئ.`;
+          modeInstruction = \` پیغام یا د فایل منځپانګه په دقیقه توګه \${lang || "پښتو"} ژبې ته وژباړئ.\`;
         } else if (mode === "write") {
           modeInstruction = " د لیکلو، مقالې، لیک یا شعر په ښکلې او منظمې بڼې ځواب ورکړئ.";
         } else if (mode === "image") {
@@ -1035,7 +966,7 @@ export default {
           modeInstruction = " پوښتنې ته دقیق، روښانه او لنډ یا مفصل معلومات ورکړئ.";
         }
 
-        const systemPrompt = `تاسو د توراب عرفان (Turab Erfan AI) هوښیار مرستیال یاست. ځوابونه واضح، ګټور او په ${lang || "پښتو"} ژبه ورکړئ.${modeInstruction}`;
+        const systemPrompt = \`تاسو د توراب عرفان (Turab Erfan AI) هوښیار مرستیال یاست. ځوابونه واضح، ګټور او په \${lang || "پښتو"} ژبه ورکړئ.\${modeInstruction}\`;
 
         const imageData = imageBase64 && imageMimeType ? { base64: imageBase64, mimeType: imageMimeType } : null;
         const aiResult = await generateReplyWithFallback(String(message), systemPrompt, env, imageData);
@@ -1046,7 +977,7 @@ export default {
         );
       } catch (err) {
         return new Response(
-          JSON.stringify({ reply: `بښنه غواړم، ځواب ترلاسه نه شو. (${err.message})` }),
+          JSON.stringify({ reply: \`بښنه غواړم، ځواب ترلاسه نه شو. (\${err.message})\` }),
           { status: 200, headers: { "Content-Type": "application/json; charset=utf-8" } }
         );
       }
@@ -1057,4 +988,4 @@ export default {
       headers: { "Content-Type": "text/html; charset=utf-8" }
     });
   }
-}; 
+};
