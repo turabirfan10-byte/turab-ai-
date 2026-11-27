@@ -1,278 +1,424 @@
-const SYS = {
-  chat: "ته د Turab Erfan AI مرستیال یې. په هماغه ژبه ځواب ورکړه چې کارن یې لیکي (ډېری وخت پښتو). ځواب دې دقیق، روښانه او دوستانه وي.",
-  tr: "ته یو مسلکي ژباړونکی یې. یوازې ژباړه ورکړه، بې له تشریح او اضافي خبرو.",
-  wr: "ته یو ماهر لیکوال یې. هغه څه ولیکه چې کارن یې غواړي، په ښکلې، منظمې او طبیعي ژبه، او په هماغه ژبه چې کارن یې کاروي.",
-  qa: "ته د پوښتنو او ځوابونو متخصص یې. ځواب دې لنډ، سم او په ټکو کې وي؛ که اړتیا وي لنډ مثال هم ورکړه. په هماغه ژبه ځواب ورکړه چې پوښتنه پکې شوې.",
-  im: 'Create a beautiful, detailed, colorful SVG illustration (viewBox="0 0 512 512", gradients allowed, no text, no scripts, no external images) of what the user describes. Reply with ONLY the <svg>...</svg> code and nothing else.',
-};
-
-const json = (code, obj) =>
-  new Response(JSON.stringify(obj), {
-    status: code,
-    headers: { "Content-Type": "application/json; charset=utf-8" },
-  });
-
-const HTML = `<!DOCTYPE html>
-<html lang="ps" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Turab Erfan AI</title>
-<style>
-:root{--bg:#f6f5fb;--panel:#fff;--ink:#1a1833;--mute:#6b6a85;--line:#e6e4f2;--a:#6d4aff;--b:#00b7c7;--bot:#fff;--usr:linear-gradient(135deg,#6d4aff,#8f6bff);--sh:0 8px 30px rgba(60,40,140,.10);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0c1a;--panel:#171528;--ink:#efeefc;--mute:#9a98b8;--line:#2a2748;--bot:#1d1a33;--sh:0 8px 30px rgba(0,0,0,.4)}}
-:root[data-theme="dark"]{--bg:#0d0c1a;--panel:#171528;--ink:#efeefc;--mute:#9a98b8;--line:#2a2748;--bot:#1d1a33;--sh:0 8px 30px rgba(0,0,0,.4)}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,sans-serif;display:flex;overflow:hidden}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
-*{box-sizing:border-box}
-aside{width:270px;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;padding:18px 14px;gap:6px;transition:transform .3s;z-index:5}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;padding:4px 8px 16px;direction:ltr;justify-content:flex-end}
-.logo i{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--a),var(--b));display:grid;place-items:center;color:#fff;font-style:normal;font-size:20px;box-shadow:0 6px 18px rgba(109,74,255,.4)}
-nav button{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;cursor:pointer;color:var(--mute);font-size:16px;transition:.2s}
-nav button:hover{background:var(--bg);color:var(--ink)}
-nav button.on{background:linear-gradient(135deg,rgba(109,74,255,.15),rgba(0,183,199,.12));color:var(--a);font-weight:700}
-nav button span{font-size:20px}
-.foot{margin-top:auto;display:flex;gap:8px}
-.foot button{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px;cursor:pointer;font:inherit;font-size:14px}
-main{flex:1;display:flex;flex-direction:column;min-width:0;height:100%}
-header{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
-header h2{margin:0;font-size:18px;flex:1}
-header small{color:var(--mute);display:block;font-weight:400;font-size:13px;margin-top:2px}
-#burger{display:none;border:0;background:var(--bg);color:var(--ink);width:40px;height:40px;border-radius:12px;font-size:20px;cursor:pointer}
-select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px;font:inherit;font-size:14px}
-#log{flex:1;overflow-y:auto;padding:22px 20px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}
-.hero{margin:auto;text-align:center;max-width:520px;padding:20px}
-.hero .orb{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#b9a6ff,var(--a) 50%,var(--b));box-shadow:0 0 60px rgba(109,74,255,.5);animation:f 4s ease-in-out infinite}
-@keyframes f{50%{transform:translateY(-8px) scale(1.04)}}
-.hero h1{margin:0 0 8px;font-size:26px;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{color:var(--mute);margin:0 0 18px;line-height:1.8}
-.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.chips button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:9px 15px;cursor:pointer;font:inherit;font-size:14px;transition:.2s}
-.chips button:hover{border-color:var(--a);color:var(--a);transform:translateY(-2px)}
-.msg{max-width:min(720px,88%);padding:13px 17px;border-radius:20px;line-height:1.9;white-space:pre-wrap;word-wrap:break-word;box-shadow:var(--sh);animation:in .3s}
-@keyframes in{from{opacity:0;transform:translateY(8px)}}
-.msg.u{align-self:flex-start;background:var(--usr);color:#fff;border-bottom-right-radius:6px}
-.msg.b{align-self:flex-end;background:var(--bot);border:1px solid var(--line);border-bottom-left-radius:6px}
-.msg img{display:block;width:100%;max-width:420px;border-radius:14px;background:#fff}
-.msg .dl{margin-top:10px;border:0;border-radius:10px;padding:8px 14px;background:var(--a);color:#fff;cursor:pointer;font:inherit;font-size:14px}
-.dots{display:inline-flex;gap:5px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--a);animation:d 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
-@keyframes d{50%{transform:translateY(-6px);opacity:.4}}
-form{display:flex;gap:10px;padding:14px 20px 18px;background:var(--bg)}
-.box{flex:1;display:flex;align-items:flex-end;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:8px 8px 8px 14px;box-shadow:var(--sh)}
-.box:focus-within{border-color:var(--a)}
-textarea{flex:1;border:0;outline:0;resize:none;background:transparent;color:var(--ink);font:inherit;font-size:16px;max-height:140px;padding:8px 6px;line-height:1.6}
-.box button{border:0;width:42px;height:42px;border-radius:50%;cursor:pointer;font-size:18px;flex:none}
-#send{background:linear-gradient(135deg,var(--a),var(--b));color:#fff}
-#mic{background:var(--bg);color:var(--ink)}
-#send:disabled{opacity:.5}
-#scrim{display:none}
-@media (max-width:760px){
-aside{position:fixed;inset:0 0 0 auto;transform:translateX(100%);box-shadow:var(--sh)}
-aside.open{transform:none}
-#burger{display:block}
-#scrim.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:4}
-.msg{max-width:94%}
-}
-</style>
-</head>
-<body>
-<aside id="side">
-  <div class="logo"><span>Turab Erfan</span><i>✦</i></div>
-  <nav id="nav"></nav>
-  <div class="foot"><button id="theme">🌓 رنګ</button><button id="clear">🗑 پاکول</button></div>
-</aside>
-<div id="scrim"></div>
-<main>
-  <header>
-    <button id="burger" aria-label="مینو">☰</button>
-    <h2 id="title"></h2>
-    <select id="lang" hidden></select>
-  </header>
-  <div id="log"></div>
-  <form id="f">
-    <div class="box">
-      <textarea id="in" rows="1"></textarea>
-      <button id="send" type="submit" title="لیږل">➤</button>
-    </div>
-  </form>
-</main>
-<script>
-const $=id=>document.getElementById(id);
-const M={
-chat:{i:'💬',t:'چټ',d:'له Turab Erfan سره خبرې وکړئ',ph:'خپله پوښتنه ولیکئ…',s:'ته د Turab Erfan AI مرستیال یې. په هماغه ژبه ځواب ورکړه چې کارن یې لیکي (ډېری وخت پښتو). ځواب دې دقیق، روښانه او دوستانه وي.',ex:['ماته د زده کړې یو پلان جوړ کړه','د مصنوعي ځيرکتيا په اړه راته ووایه','یو ښه ورځنی عادت راته وړاندیز کړه']},
-tr:{i:'🌍',t:'ژباړه',d:'په هره ژبه ژباړه',ph:'هغه متن ولیکئ چې ژباړل یې غواړئ…',s:'ته یو مسلکي ژباړونکی یې. یوازې ژباړه ورکړه، بې له تشریح او اضافي خبرو.',ex:['Hello, how are you today?','زه پوهنتون ته ځم','Knowledge is power']},
-wr:{i:'✍️',t:'لیکل',d:'مقاله، لیک، شعر او نور',ph:'څه ولیکم؟ (لکه: د ښوونکي لپاره د مننې لیک)',s:'ته یو ماهر لیکوال یې. هغه څه ولیکه چې کارن یې غواړي، په ښکلې، منظمې او طبیعي ژبه، او په هماغه ژبه چې کارن یې کاروي.',ex:['د یو شرکت لپاره رسمي ایمیل ولیکه','د کورنۍ په اړه یو لنډ شعر ولیکه','د ښوونځي لپاره یوه لنډه مقاله ولیکه']},
-im:{i:'🎨',t:'انځور',d:'د AI په مرسته انځور جوړول',ph:'هغه انځور تشریح کړئ چې غواړئ…',s:'',ex:['د غرونو په منځ کې د لمر لوېدل','یو راکټ چې فضا ته ځي','یو ښکلی ګل په ښیښه کې']},
-qa:{i:'🧠',t:'پوښتنې او ځوابونه',d:'د هر موضوع په اړه چټک ځوابونه',ph:'پوښتنه وکړئ…',s:'ته د پوښتنو او ځوابونو متخصص یې. ځواب دې لنډ، سم او په ټکو کې وي؛ که اړتیا وي لنډ مثال هم ورکړه. په هماغه ژبه ځواب ورکړه چې پوښتنه پکې شوې.',ex:['فوتوسنتز څنګه کار کوي؟','د انټرنیټ تاریخ راته لنډ ووایه','ولې اسمان نیلي دی؟']}
-};
-const L=['پښتو','دري','English','العربية','اردو','हिन्दी','Türkçe','Français','Deutsch','Español','中文'];
-let cur='chat',H={},busy=false,ctl=null;
-Object.keys(M).forEach(k=>H[k]=[]);
-const KEY='te_chats_v1';
-function save(){try{localStorage.setItem(KEY,JSON.stringify({H,cur}))}catch(e){}}
-try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.H){Object.keys(M).forEach(k=>{if(Array.isArray(o.H[k]))H[k]=o.H[k]});if(M[o.cur])cur=o.cur}}catch(e){}
-function typeOut(el,text){return new Promise(res=>{const lg=$('log');lg.style.scrollBehavior='auto';let i=0;const st=Math.max(2,Math.ceil(text.length/140));(function t(){i=Math.min(text.length,i+st);el.textContent=text.slice(0,i);lg.scrollTop=lg.scrollHeight;i<text.length?setTimeout(t,16):res()})()})}
-const sel=$('lang');L.forEach(l=>sel.add(new Option(l,l)));
-const nav=$('nav');
-Object.entries(M).forEach(([k,m])=>{const b=document.createElement('button');b.dataset.k=k;b.innerHTML='<span>'+m.i+'</span>'+m.t;b.onclick=()=>go(k);nav.append(b)});
-function go(k){cur=k;save();const m=M[k];
- [...nav.children].forEach(b=>b.classList.toggle('on',b.dataset.k===k));
- $('title').innerHTML=m.i+' '+m.t+'<small>'+m.d+'</small>';
- $('in').placeholder=m.ph;sel.hidden=k!=='tr';
- $('side').classList.remove('open');$('scrim').classList.remove('show');
- draw()}
-function el(c,t){const d=document.createElement('div');d.className=c;if(t!=null)d.textContent=t;return d}
-function draw(){const log=$('log');log.textContent='';const h=H[cur],m=M[cur];
- if(!h.length){const w=el('hero');w.innerHTML='<div class="orb"></div><h1>Turab Erfan</h1><p>'+m.d+'. لاندې یو مثال وټاکئ یا خپله پوښتنه ولیکئ.</p>';
-  const c=el('chips');m.ex.forEach(e=>{const b=document.createElement('button');b.textContent=e;b.onclick=()=>{$('in').value=e;$('f').requestSubmit()};c.append(b)});w.append(c);log.append(w);return}
- h.forEach(x=>log.append(bubble(x)));log.scrollTop=log.scrollHeight}
-function bubble(x){const d=el('msg '+(x.role==='user'?'u':'b'));if(x.svg)img(d,x.svg);else d.textContent=x.content;return d}
-function img(d,svg){d.textContent='';const i=new Image();i.alt='AI';i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);d.append(i);
- const b=document.createElement('button');b.className='dl';b.textContent='⬇ ډاونلوډ';b.onclick=()=>{const a=document.createElement('a');a.href=i.src;a.download='turab-erfan.svg';a.click()};d.append(b)}
-function clean(t){const m=t.match(/<svg[\\s\\S]*<\\/svg>/i);if(!m)return null;let s=m[0].replace(/<script[\\s\\S]*?<\\/script>/gi,'').replace(/\\son\\w+\\s*=\\s*("[^"]*"|'[^']*')/gi,'').replace(/<foreignObject[\\s\\S]*?<\\/foreignObject>/gi,'');
- if(!/xmlns=/.test(s))s=s.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');return s}
-$('f').onsubmit=async e=>{e.preventDefault();const ta=$('in'),text=ta.value.trim();if(!text||busy)return;
- const log=$('log');
- ta.value='';ta.style.height='auto';H[cur].push({role:'user',content:text});save();draw();
- const bot=el('msg b');bot.innerHTML='<span class="dots"><i></i><i></i><i></i></span>';log.append(bot);log.scrollTop=log.scrollHeight;
- busy=true;$('send').disabled=true;ctl=new AbortController();
- const im=cur==='im';
- const msgs=H[cur].slice(-12).map(x=>({role:x.role,content:x.content}));
- try{const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,body:JSON.stringify({mode:cur,lang:sel.value,messages:im?[{role:'user',content:text}]:msgs})});
-  const r=await res.json();if(!res.ok)throw {code:res.status===429?'rate_limited':'err',msg:r.error};
-  if(!im)await typeOut(bot,r.text);
-  if(im){const s=clean(r.text);if(!s)throw 0;H[cur].push({role:'assistant',svg:s,content:''});img(bot,s)}
-  else H[cur].push({role:'assistant',content:r.text})}
- catch(err){bot.textContent=err&&err.code==='rate_limited'?'⏳ ډېر چټک لیږل شوي، لږ وروسته هڅه وکړئ.'+(err.msg?'\\n('+String(err.msg).slice(0,200)+')':''):'⚠ ځواب ترلاسه نشو. بیا هڅه وکړئ.'+(err&&err.msg?'\\n('+String(err.msg).slice(0,160)+')':(err instanceof Error?'\\n(connection error)':''))}
- busy=false;$('send').disabled=false;save();log.scrollTop=log.scrollHeight};
-$('in').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=e.target.scrollHeight+'px'});
-$('in').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&innerWidth>760){e.preventDefault();$('f').requestSubmit()}});
-$('clear').onclick=()=>{if(ctl)ctl.abort();H[cur]=[];save();draw()};
-$('theme').onclick=()=>{const r=document.documentElement,d=getComputedStyle(r).getPropertyValue('--bg').trim()==='#0d0c1a';r.dataset.theme=d?'light':'dark'};
-$('burger').onclick=()=>{$('side').classList.add('open');$('scrim').classList.add('show')};
-$('scrim').onclick=()=>{$('side').classList.remove('open');$('scrim').classList.remove('show')};
-go(cur);
-</script>
-</body>
-</html>`;
-
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) {
-      return new Response(HTML, {
-        headers: { "Content-Type": "text/html; charset=utf-8" },
-      });
-    }
-
-    if (url.pathname === "/api/chat" || url.pathname === "/.netlify/functions/chat") {
-      if (request.method !== "POST") return json(405, { error: "method" });
-      if (!env.GEMINI_API_KEY) return json(500, { error: "missing key" });
-
-      let b;
+    if (request.method === "POST" && url.pathname === "/api/chat") {
       try {
-        b = await request.json();
-      } catch {
-        return json(400, { error: "json" });
-      }
+        const { message, mode, lang } = await request.json();
+        const apiKey = env.GEMINI_API_KEY;
 
-      const mode = SYS[b.mode] ? b.mode : "chat";
-      let msgs = (Array.isArray(b.messages) ? b.messages : [])
-        .filter(
-          (m) =>
-            m &&
-            (m.role === "user" || m.role === "assistant") &&
-            typeof m.content === "string" &&
-            m.content.trim()
-        )
-        .slice(-12)
-        .map((m) => ({ role: m.role, content: m.content.slice(0, 4000) }));
-
-      while (msgs.length && msgs[0].role !== "user") msgs.shift();
-      if (!msgs.length) return json(400, { error: "empty" });
-
-      let system = SYS[mode];
-      if (mode === "tr") {
-        system += "\nTarget language: " + String(b.lang || "English").slice(0, 30) + ".";
-      }
-
-      const BASE = "https://generativelanguage.googleapis.com/v1beta";
-      const KEY = env.GEMINI_API_KEY;
-      let found = [];
-      try {
-        const lr = await fetch(BASE + "/models?pageSize=200", {
-          headers: { "x-goog-api-key": KEY },
-        });
-        const ld = await lr.json();
-        found = (ld.models || [])
-          .filter((m) => (m.supportedGenerationMethods || []).includes("generateContent"))
-          .map((m) => m.name.replace("models/", ""))
-          .filter(
-            (n) =>
-              /flash|lite|hydrogen/.test(n) &&
-              !/image|tts|live|audio|embed|robotics|computer|exp/.test(n)
-          )
-          .sort((x, y) => y.localeCompare(x, undefined, { numeric: true }));
-      } catch (e) {}
-
-      const lite = found.filter((n) => /lite/.test(n));
-      const rest = found.filter((n) => !/lite/.test(n));
-      const models = [
-        ...new Set(
-          [
-            env.GEMINI_MODEL,
-            ...lite,
-            ...rest,
-            "gemini-3.5-flash-lite",
-            "gemini-3.1-flash-lite",
-          ].filter(Boolean)
-        ),
-      ].slice(0, 3);
-
-      let last = "upstream",
-        status = 502;
-      for (const model of models) {
-        try {
-          const r = await fetch(BASE + "/models/" + model + ":generateContent", {
-            method: "POST",
-            headers: { "content-type": "application/json", "x-goog-api-key": KEY },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: system }] },
-              contents: msgs.map((m) => ({
-                role: m.role === "assistant" ? "model" : "user",
-                parts: [{ text: m.content }],
-              })),
-              generationConfig: { maxOutputTokens: mode === "im" ? 8000 : 4000 },
-            }),
+        if (!apiKey) {
+          return new Response(JSON.stringify({ error: "API Key نه ده تنظیم شوې." }), {
+            status: 500,
+            headers: { "Content-Type": "application/json" }
           });
-          const d = await r.json();
-          if (!r.ok) {
-            last = model + ": " + ((d.error && d.error.message) || "HTTP " + r.status);
-            status = r.status === 429 ? 429 : 502;
-            if (r.status === 401 || r.status === 403) break;
-            continue;
-          }
-          const parts =
-            (d.candidates &&
-              d.candidates[0] &&
-              d.candidates[0].content &&
-              d.candidates[0].content.parts) ||
-            [];
-          const text = parts
-            .filter((p) => p.text && !p.thought)
-            .map((p) => p.text)
-            .join("");
-          if (text) return json(200, { text });
-          last = model + ": empty";
-        } catch (e) {
-          last = model + ": " + String(e.message || e);
         }
+
+        let systemPrompt = "ته د محترم ښاغلي انجینر توراب عرفان (Turab Erfan) ځیرک AI مرستیال یې. تل په روانه، سمه او محترمانه پښتو ژبه ځواب ورکوه.";
+        if (mode === "translate") {
+          systemPrompt = `ته یو مسلکي ژباړونکی یې. ورکړل شوی متن په دقیق او طبیعي ډول ${lang || "پښتو"} ژبې ته وژباړه. یوازې ژباړه ولیکه.`;
+        } else if (mode === "write") {
+          systemPrompt = "ته یو مسلکي پښتو لیکوال یې. مقالې، رسمي ایمیلونه، او معلوماتي لیکنې په خورا منظم او معیاري ډول ولیکه.";
+        } else if (mode === "qa") {
+          systemPrompt = "ته د معلوماتو یو چټک او دقیق مرستیال یې. پوښتنو ته لنډ، دقیق او مستند پښتو ځوابونه ورکوه.";
+        } else if (mode === "image") {
+          systemPrompt = "Translate the user's image description into a short, vivid, high-quality English image generation prompt. Return ONLY the English prompt, nothing else.";
+        }
+
+        const response = await fetch(
+          "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-goog-api-key": apiKey
+            },
+            body: JSON.stringify({
+              contents: [
+                {
+                  parts: [{ text: `${systemPrompt}\n\nکارونکی: ${message}` }]
+                }
+              ]
+            })
+          }
+        );
+
+        const data = await response.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "بښنه غواړم، ځواب ترلاسه نه شو.";
+
+        if (mode === "image") {
+          const imgPrompt = encodeURIComponent(reply.trim());
+          const imageUrl = `https://image.pollinations.ai/prompt/${imgPrompt}?width=1024&height=1024&nologo=true`;
+          return new Response(JSON.stringify({ reply: "", imageUrl }), {
+            headers: { "Content-Type": "application/json" }
+          });
+        }
+
+        return new Response(JSON.stringify({ reply }), {
+          headers: { "Content-Type": "application/json" }
+        });
+      } catch (err) {
+        return new Response(JSON.stringify({ error: "تخنیکي ستونزه رامنځته شوه: " + err.message }), {
+          status: 500,
+          headers: { "Content-Type": "application/json" }
+        });
       }
-      return json(status, { error: last });
     }
 
-    return new Response("Not Found", { status: 404 });
-  },
-}; 
+    return new Response(HTML, {
+      headers: { "Content-Type": "text/html; charset=utf-8" }
+    });
+  }
+};
+
+const HTML = `<!DOCTYPE html>
+<html lang="ps" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Turab Erfan AI</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: linear-gradient(135deg, #6366f1, #0ea5e9);
+      --user-bg: linear-gradient(135deg, #6366f1, #8b5cf6);
+      --pill-bg: #ffffff;
+    }
+    body.dark {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --pill-bg: #1e293b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+    }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .menu-btn {
+      width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 20px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .header-title h1 { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .header-title p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    #langSelect {
+      display: none; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 14px; outline: none;
+    }
+
+    /* Sidebar */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+      display: none; z-index: 20;
+    }
+    .overlay.show { display: block; }
+    aside {
+      position: fixed; top: 0; right: -290px; width: 280px; height: 100%;
+      background: var(--surface); z-index: 30; transition: right 0.25s ease;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 20px 14px; box-shadow: -4px 0 20px rgba(0,0,0,0.1);
+    }
+    aside.open { right: 0; }
+    .brand { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-bottom: 24px; padding: 0 8px; }
+    .brand-name { font-size: 20px; font-weight: 800; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 12px; background: var(--accent);
+      color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .nav-list { display: flex; flex-direction: column; gap: 6px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+      border-radius: 14px; border: none; background: transparent; color: var(--text);
+      font-size: 15px; font-weight: 500; cursor: pointer; text-align: right; text-decoration: none;
+    }
+    .nav-item.active { background: rgba(99, 102, 241, 0.12); color: #4f46e5; font-weight: 700; }
+    .nav-item.support {
+      margin-top: 8px; background: rgba(34, 197, 94, 0.12); color: #16a34a; font-weight: 600;
+    }
+    .sidebar-footer { display: flex; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .footer-btn {
+      flex: 1; padding: 10px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 14px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+
+    /* Main Chat Area */
+    main {
+      flex: 1; overflow-y: auto; padding: 20px 16px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .welcome {
+      margin: auto; text-align: center; max-width: 420px; width: 100%;
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+    }
+    .orb {
+      width: 84px; height: 84px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #818cf8, #4f46e5 60%, #0ea5e9);
+      box-shadow: 0 10px 30px rgba(79, 70, 229, 0.35);
+    }
+    .welcome h2 { font-size: 24px; color: #2563eb; font-weight: 800; }
+    .welcome p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+    .examples { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: 6px; }
+    .ex-btn {
+      background: var(--pill-bg); color: var(--text); border: 1px solid var(--border);
+      padding: 12px 16px; border-radius: 24px; font-size: 14px; cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03); transition: transform 0.15s;
+    }
+    .ex-btn:active { transform: scale(0.98); }
+
+    /* Messages */
+    .msg {
+      max-width: 85%; padding: 12px 16px; border-radius: 18px;
+      font-size: 15px; line-height: 1.7; white-space: pre-wrap; word-wrap: break-word;
+    }
+    .msg.user { align-self: flex-start; background: var(--user-bg); color: #fff; border-bottom-right-radius: 4px; }
+    .msg.bot { align-self: flex-end; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+    .msg img { max-width: 100%; border-radius: 12px; margin-top: 6px; display: block; }
+
+    /* Input Bar */
+    .input-wrap { padding: 12px 16px 18px; background: transparent; }
+    .input-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 28px;
+      padding: 6px 14px 6px 6px; display: flex; align-items: center; gap: 8px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    }
+    .input-box input {
+      flex: 1; border: none; background: transparent; color: var(--text);
+      font-size: 15px; outline: none; padding: 8px 4px;
+    }
+    .send-btn {
+      width: 42px; height: 42px; border-radius: 50%; border: none;
+      background: var(--accent); color: #fff; font-size: 18px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-right">
+      <button class="menu-btn" onclick="toggleMenu()">☰</button>
+      <div class="header-title">
+        <h1 id="modeTitle">💬 چټ</h1>
+        <p id="modeSub">له محترم ښاغلي انجینر توراب عرفان سره خبرې وکړئ</p>
+      </div>
+    </div>
+    <select id="langSelect">
+      <option value="پښتو">پښتو</option>
+      <option value="انګلیسي">انګلیسي</option>
+      <option value="دري">دري</option>
+      <option value="عربي">عربي</option>
+      <option value="اردو">اردو</option>
+    </select>
+  </header>
+
+  <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+  <aside id="sidebar">
+    <div>
+      <div class="brand">
+        <span class="brand-name">Turab Erfan</span>
+        <div class="brand-icon">✦</div>
+      </div>
+      <div class="nav-list">
+        <button class="nav-item active" data-mode="chat" onclick="setMode('chat')">💬 چټ</button>
+        <button class="nav-item" data-mode="translate" onclick="setMode('translate')">🌍 ژباړه</button>
+        <button class="nav-item" data-mode="write" onclick="setMode('write')">✍️ لیکل</button>
+        <button class="nav-item" data-mode="image" onclick="setMode('image')">🎨 انځور</button>
+        <button class="nav-item" data-mode="qa" onclick="setMode('qa')">🧠 پوښتنې او ځوابونه</button>
+        <a class="nav-item support" href="https://wa.me/93777179674" target="_blank" rel="noopener">📞 له سپورټ ټیم سره رابطه</a>
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <button class="footer-btn" onclick="toggleTheme()">🌗 رنګ</button>
+      <button class="footer-btn" onclick="clearChat()">🗑️ پاکول</button>
+    </div>
+  </aside>
+
+  <main id="chatArea"></main>
+
+  <div class="input-wrap">
+    <div class="input-box">
+      <input type="text" id="userInput" placeholder="خپله پوښتنه ولیکئ..." onkeydown="if(event.key==='Enter') sendMessage()">
+      <button class="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+
+  <script>
+    const MODES = {
+      chat: {
+        title: "💬 چټ",
+        sub: "له محترم ښاغلي انجینر توراب عرفان سره خبرې وکړئ",
+        placeholder: "خپله پوښتنه ولیکئ...",
+        examples: [
+          "سلامونه، څنګه یې؟",
+          "د ژوند د بریا لپاره درې مهمې لارې کومې دي؟",
+          "د افغانستان په اړه لنډ معلومات راکړه"
+        ]
+      },
+      qa: {
+        title: "🧠 پوښتنې او ځوابونه",
+        sub: "د هر موضوع په اړه چټک ځوابونه",
+        placeholder: "پوښتنه وکړئ...",
+        examples: [
+          "د اسلام څو بناوې دي؟",
+          "د افغانستان اسلامي امارت کله رامنځته شو؟",
+          "افغانستان څو ولایتونه لري؟",
+          "افغانستان څومره مساحت لري؟"
+        ]
+      },
+      image: {
+        title: "🎨 انځور",
+        sub: "د AI په مرسته انځور جوړول",
+        placeholder: "هغه انځور تشریح کړئ چې غواړئ...",
+        examples: [
+          "د امیر المومنین ملا محمد عمر مجاهد رحمه الله عکس",
+          "د افغانستان غرنۍ سیمې عکس",
+          "د زرمت ولسوالۍ ښایسته عکس"
+        ]
+      },
+      write: {
+        title: "✍️ لیکل",
+        sub: "مقاله، لیک، شعر او نور",
+        placeholder: "څه ولیکم؟",
+        examples: [
+          "د زرمت په اړه مقاله ولیکه",
+          "د یو شرکت په اړه رسمي ایمیل ولیکه",
+          "د سوشل مډیا په اړه دقیق معلومات"
+        ]
+      },
+      translate: {
+        title: "🌍 ژباړه",
+        sub: "په هره ژبه ژباړه",
+        placeholder: "هغه متن ولیکئ چې ژباړل یې غواړئ...",
+        examples: [
+          "زه جهاد ته ځم",
+          "Hello, how are you today?",
+          "زه خروار ولسوالۍ ته ځم"
+        ]
+      }
+    };
+
+    let currentMode = "chat";
+
+    function toggleMenu() {
+      document.getElementById("sidebar").classList.toggle("open");
+      document.getElementById("overlay").classList.toggle("show");
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+      toggleMenu();
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      const cfg = MODES[mode];
+      document.getElementById("modeTitle").textContent = cfg.title;
+      document.getElementById("modeSub").textContent = cfg.sub;
+      document.getElementById("userInput").placeholder = cfg.placeholder;
+      document.getElementById("langSelect").style.display = mode === "translate" ? "block" : "none";
+
+      document.querySelectorAll(".nav-item[data-mode]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === mode);
+      });
+
+      renderWelcome();
+      if (document.getElementById("sidebar").classList.contains("open")) toggleMenu();
+    }
+
+    function renderWelcome() {
+      const cfg = MODES[currentMode];
+      const chatArea = document.getElementById("chatArea");
+      chatArea.innerHTML = \`
+        <div class="welcome">
+          <div class="orb"></div>
+          <h2>Turab Erfan</h2>
+          <p>\${cfg.sub}. لاندې یو مثال وټاکئ یا خپله پوښتنه ولیکئ.</p>
+          <div class="examples">
+            \${cfg.examples.map(ex => \`<button class="ex-btn" onclick="useExample(this.textContent)">\${ex}</button>\`).join("")}
+          </div>
+        </div>
+      \`;
+    }
+
+    function clearChat() {
+      renderWelcome();
+      toggleMenu();
+    }
+
+    function useExample(text) {
+      document.getElementById("userInput").value = text;
+      sendMessage();
+    }
+
+    function appendMsg(text, sender, imageUrl = null) {
+      const chatArea = document.getElementById("chatArea");
+      const welcome = chatArea.querySelector(".welcome");
+      if (welcome) welcome.remove();
+
+      const div = document.createElement("div");
+      div.className = "msg " + sender;
+      if (text) div.textContent = text;
+      if (imageUrl) {
+        const img = document.createElement("img");
+        img.src = imageUrl;
+        img.alt = "Generated Image";
+        div.appendChild(img);
+      }
+      chatArea.appendChild(div);
+      chatArea.scrollTop = chatArea.scrollHeight;
+      return div;
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById("userInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = "";
+      appendMsg(text, "user");
+      const loading = appendMsg("لږ صبر وکړئ...", "bot");
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: text,
+            mode: currentMode,
+            lang: document.getElementById("langSelect").value
+          })
+        });
+        const data = await res.json();
+        loading.remove();
+        if (data.error) {
+          appendMsg("❌ " + data.error, "bot");
+        } else if (data.imageUrl) {
+          appendMsg("", "bot", data.imageUrl);
+        } else {
+          appendMsg(data.reply, "bot");
+        }
+      } catch (e) {
+        loading.textContent = "❌ له سرور سره اړیکه پرې شوه.";
+      }
+    }
+
+    renderWelcome();
+  </script>
+</body>
+</html>`; 
