@@ -1,9 +1,9 @@
 async function generateReplyWithFallback(prompt, systemInstruction, env) {
   const errors = [];
 
-  // ۱. لومړی انتخاب: Gemini
+  // ۱. لومړی انتخاب: Gemini (لوړ حد لرونکی ماډل لومړی)
   if (env.GEMINI_API_KEY) {
-    const geminiModels = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+    const geminiModels = ["gemini-2.5-flash-lite", "gemini-2.5-flash"];
 
     for (const model of geminiModels) {
       try {
@@ -107,3 +107,49 @@ async function generateReplyWithFallback(prompt, systemInstruction, env) {
 
   throw new Error(`هیڅ AI ځواب ورنکړ (${errors.join(" | ")})`);
 }
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    if (request.method === "POST" && url.pathname === "/api/chat") {
+      try {
+        const { message, mode, lang } = await request.json();
+
+        if (!message || !String(message).trim()) {
+          return new Response(
+            JSON.stringify({ reply: "مهرباني وکړئ یو پیغام ولیکئ." }),
+            { status: 200, headers: { "Content-Type": "application/json; charset=utf-8" } }
+          );
+        }
+
+        const hasAnyKey = env.GEMINI_API_KEY || env.GROQ_API_KEY || env.OPENROUTER_API_KEY;
+        if (!hasAnyKey) {
+          return new Response(
+            JSON.stringify({ reply: "هیڅ API کیلي په Cloudflare Secrets کې نه ده تنظیم شوې." }),
+            { status: 200, headers: { "Content-Type": "application/json; charset=utf-8" } }
+          );
+        }
+
+        const systemPrompt = `تاسو د توراب عرفان (Turab Erfan AI) هوښیار مرستیال یاست. ځوابونه واضح، ګټور او په ${lang || "پښتو"} ژبه ورکړئ${mode ? ` (حالت: ${mode})` : ""}.`;
+
+        const aiResult = await generateReplyWithFallback(String(message), systemPrompt, env);
+
+        return new Response(
+          JSON.stringify({ reply: aiResult.reply, provider: aiResult.provider }),
+          { status: 200, headers: { "Content-Type": "application/json; charset=utf-8" } }
+        );
+      } catch (err) {
+        return new Response(
+          JSON.stringify({ reply: `بښنه غواړم، ځواب ترلاسه نه شو. (${err.message})` }),
+          { status: 200, headers: { "Content-Type": "application/json; charset=utf-8" } }
+        );
+      }
+    }
+
+    return new Response("Turab Erfan AI Worker is running.", {
+      status: 200,
+      headers: { "Content-Type": "text/plain; charset=utf-8" }
+    });
+  }
+};
