@@ -30,7 +30,7 @@ const CHAT_HTML = `<!DOCTYPE html>
     * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
     html, body {
       margin: 0;
-      background: var(--bg);
+      background: #0f172a;
       color: var(--text);
       display: flex;
       flex-direction: column;
@@ -38,6 +38,9 @@ const CHAT_HTML = `<!DOCTYPE html>
       overflow: hidden;
       overscroll-behavior: none;
       transition: background 0.2s ease, color 0.2s ease;
+    }
+    body.app-ready {
+      background: var(--bg);
     }
     header {
       background: var(--surface);
@@ -394,20 +397,20 @@ const CHAT_HTML = `<!DOCTYPE html>
       cursor: pointer;
     }
 
-    /* Instant Brand Splash Overlay during load */
+    /* Brand Splash Screen during load */
     #brandSplash {
       position: fixed;
       inset: 0;
       background: #0f172a;
       color: #f8fafc;
-      z-index: 90;
+      z-index: 9999;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
       padding: 24px;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.25s ease;
     }
     #brandSplash.hide {
       opacity: 0;
@@ -577,13 +580,14 @@ const CHAT_HTML = `<!DOCTYPE html>
     let recognition = null;
     let startTouchY = 0;
 
-    function hideSplashSoon() {
+    function revealAppAfterLoad() {
+      document.body.classList.add("app-ready");
       const sp = document.getElementById("brandSplash");
       if (!sp) return;
       setTimeout(() => {
         sp.classList.add("hide");
-        setTimeout(() => sp.remove(), 220);
-      }, 280);
+        setTimeout(() => sp.remove(), 260);
+      }, 450);
     }
 
     function loadSavedHistories() {
@@ -1003,7 +1007,12 @@ const CHAT_HTML = `<!DOCTYPE html>
     }
 
     renderModeView();
-    hideSplashSoon();
+    if (document.readyState === "complete") {
+      revealAppAfterLoad();
+    } else {
+      window.addEventListener("load", revealAppAfterLoad, { once: true });
+      setTimeout(revealAppAfterLoad, 1200);
+    }
   </script>
 </body>
 </html>`;
@@ -1288,4 +1297,4 @@ export default {
       headers: { "Content-Type": "text/html; charset=utf-8" }
     });
   }
-};
+}; 
