@@ -279,8 +279,6 @@ const CHAT_HTML = `<!DOCTYPE html>
       font-size: 16px;
       flex-shrink: 0;
     }
-
-    /* Drawer Menu */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -396,8 +394,6 @@ const CHAT_HTML = `<!DOCTYPE html>
       font-weight: bold;
       cursor: pointer;
     }
-
-    /* Brand Splash Screen during load */
     #brandSplash {
       position: fixed;
       inset: 0;
@@ -459,7 +455,6 @@ const CHAT_HTML = `<!DOCTYPE html>
   </header>
 
   <div id="chat"></div>
-
   <div id="attachmentBar" class="attachment-bar"></div>
 
   <div class="input-wrap">
@@ -587,7 +582,7 @@ const CHAT_HTML = `<!DOCTYPE html>
       setTimeout(() => {
         sp.classList.add("hide");
         setTimeout(() => sp.remove(), 260);
-      }, 450);
+      }, 350);
     }
 
     function loadSavedHistories() {
@@ -1013,7 +1008,7 @@ const CHAT_HTML = `<!DOCTYPE html>
       window.addEventListener("load", revealAppAfterLoad, { once: true });
       setTimeout(revealAppAfterLoad, 1200);
     }
-  </script>
+  ` + `</` + `script>
 </body>
 </html>`;
 
@@ -1184,7 +1179,6 @@ export default {
       });
     }
 
-    // WhatsApp Cloud API Webhook verification & message handler
     if (url.pathname === "/webhook") {
       if (request.method === "GET") {
         const mode = url.searchParams.get("hub.mode");
