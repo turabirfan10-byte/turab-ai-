@@ -180,10 +180,11 @@ const CHAT_HTML = `<!DOCTYPE html>
       border-bottom-left-radius: 4px;
     }
     .preview-img {
-      max-width: 220px;
+      max-width: 240px;
+      width: 100%;
       border-radius: 10px;
       display: block;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
     .attachment-bar {
       padding: 0 16px 6px;
@@ -560,7 +561,8 @@ const CHAT_HTML = `<!DOCTYPE html>
         Object.keys(histories).forEach((k) => {
           lightweight[k] = histories[k].map((item) => ({
             text: item.text,
-            role: item.role
+            role: item.role,
+            imageUrl: item.imageUrl || ""
           }));
         });
         localStorage.setItem(STORAGE_KEY, JSON.stringify(lightweight));
@@ -782,18 +784,21 @@ const CHAT_HTML = `<!DOCTYPE html>
         const img = document.createElement("img");
         img.src = imgUrl;
         img.className = "preview-img";
+        img.onload = () => scrollAllLinesToBottom();
         box.appendChild(img);
       }
-      const txt = document.createElement("div");
-      txt.textContent = text;
-      box.appendChild(txt);
+      if (text) {
+        const txt = document.createElement("div");
+        txt.textContent = text;
+        box.appendChild(txt);
+      }
       return box;
     }
 
     function addMessage(text, role, imgUrl = "") {
       const w = document.getElementById("welcome");
       if (w) w.remove();
-      histories[currentMode].push({ text, role, imgUrl });
+      histories[currentMode].push({ text, role, imageUrl: imgUrl });
       saveHistories();
       chatEl.appendChild(createBubble(text, role, imgUrl));
       scrollAllLinesToBottom();
@@ -817,7 +822,7 @@ const CHAT_HTML = `<!DOCTYPE html>
         renderWelcome(cfg);
       } else {
         items.forEach((item) => {
-          chatEl.appendChild(createBubble(item.text, item.role, item.imgUrl || ""));
+          chatEl.appendChild(createBubble(item.text, item.role, item.imageUrl || item.imgUrl || ""));
         });
         scrollAllLinesToBottom();
       }
@@ -856,7 +861,7 @@ const CHAT_HTML = `<!DOCTYPE html>
       const displayUserText = clean || (activeImg ? "عکس ولېږل شو" : "فایل د ژباړې لپاره ولېږل شو");
       const imgPreviewUrl = activeImg ? activeImg.dataUrl : "";
 
-      histories[currentMode].push({ text: displayUserText, role: "user", imgUrl: imgPreviewUrl });
+      histories[currentMode].push({ text: displayUserText, role: "user", imageUrl: imgPreviewUrl });
       saveHistories();
       chatEl.appendChild(createBubble(displayUserText, "user", imgPreviewUrl));
       scrollAllLinesToBottom();
@@ -885,9 +890,10 @@ const CHAT_HTML = `<!DOCTYPE html>
         loadingBubble.remove();
 
         const replyText = data.reply || "ځواب ترلاسه نه شو.";
-        histories[currentMode].push({ text: replyText, role: "bot" });
+        const generatedImgUrl = data.imageUrl || "";
+        histories[currentMode].push({ text: replyText, role: "bot", imageUrl: generatedImgUrl });
         saveHistories();
-        chatEl.appendChild(createBubble(replyText, "bot"));
+        chatEl.appendChild(createBubble(replyText, "bot", generatedImgUrl));
         scrollAllLinesToBottom();
 
         if (speakReply || callActive) {
@@ -1038,6 +1044,16 @@ async function generateReplyWithFallback(prompt, systemInstruction, env, imageDa
   throw new Error(`هیڅ AI ځواب ورنکړ (${errors.join(" | ")})`);
 }
 
+async function generateImagePromptEnglish(userPrompt, env) {
+  const sys = "Convert the user's image request into a concise, vivid English image generation prompt (max 35 words). Output ONLY the English prompt, no extra text.";
+  try {
+    const res = await generateReplyWithFallback(userPrompt, sys, env);
+    const cleaned = (res.reply || "").replace(/^["']|["']$/g, "").trim();
+    if (cleaned) return cleaned;
+  } catch (_) {}
+  return userPrompt;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -1095,6 +1111,22 @@ export default {
           );
         }
 
+        if (mode === "image" && !(imageBase64 && imageMimeType)) {
+          const hasAnyKey = env.GEMINI_API_KEY || env.GROQ_API_KEY || env.OPENROUTER_API_KEY;
+          const engPrompt = hasAnyKey
+            ? await generateImagePromptEnglish(String(message), env)
+            : String(message);
+          const seed = Math.floor(Math.random() * 900000) + 100000;
+          const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(engPrompt)}?width=768&height=768&nologo=true&seed=${seed}`;
+          return new Response(
+            JSON.stringify({
+              reply: "انځور چمتو شو:",
+              imageUrl
+            }),
+            { status: 200, headers: { "Content-Type": "application/json; charset=utf-8" } }
+          );
+        }
+
         const hasAnyKey = env.GEMINI_API_KEY || env.GROQ_API_KEY || env.OPENROUTER_API_KEY;
         if (!hasAnyKey) {
           return new Response(
@@ -1109,7 +1141,7 @@ export default {
         } else if (mode === "write") {
           modeInstruction = " د لیکلو، مقالې، لیک یا شعر په ښکلې او منظمې بڼې ځواب ورکړئ.";
         } else if (mode === "image") {
-          modeInstruction = " د غوښتل شوي یا اپلوډ شوي انځور بشپړ او روښانه تشریح ولیکئ.";
+          modeInstruction = " د اپلوډ شوي انځور بشپړ او روښانه تشریح ولیکئ.";
         } else if (mode === "qa") {
           modeInstruction = " پوښتنې ته دقیق، روښانه او لنډ یا مفصل معلومات ورکړئ.";
         }
