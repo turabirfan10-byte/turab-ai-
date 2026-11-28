@@ -932,7 +932,7 @@ const CHAT_HTML = `<!DOCTYPE html>
       renderAttachmentBar();
 
       if (navigator.onLine === false) {
-        const offText = "تاسو اوس آفلاین (بې انټرنیټه) یاست؛ پخواني چټونه خوندي دي، خو د نوي AI ځواب لپاره انټرنیټ فعال کړئ.";
+        const offText = "تاسو اوس آفلاین (بې انټرنیټه) یاست؛ پخواني چټونه خوندي دي، او د نوي AI ځواب لپاره انټرنیټ فعال کړئ.";
         histories[currentMode].push({ text: offText, role: "bot" });
         saveHistories();
         chatEl.appendChild(createBubble(offText, "bot"));
@@ -1297,4 +1297,4 @@ export default {
       headers: { "Content-Type": "text/html; charset=utf-8" }
     });
   }
-}; 
+};
