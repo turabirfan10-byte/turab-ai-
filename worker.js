@@ -559,10 +559,10 @@ const CHAT_HTML = `<!DOCTYPE html>
       try {
         const lightweight = {};
         Object.keys(histories).forEach((k) => {
-          lightweight[k] = histories[k].map((item) => ({
-            text: item.text,
+          lightweight[k] = histories[k].slice(-60).map((item) => ({
+            text: String(item.text || "").slice(0, 6000),
             role: item.role,
-            imageUrl: item.imageUrl || ""
+            imageUrl: item.imageUrl && item.imageUrl.length < 2000 ? item.imageUrl : ""
           }));
         });
         localStorage.setItem(STORAGE_KEY, JSON.stringify(lightweight));
@@ -1135,9 +1135,10 @@ export default {
           );
         }
 
+        const targetLang = lang || "پښتو";
         let modeInstruction = "";
         if (mode === "translate") {
-          modeInstruction = ` پیغام یا د فایل منځپانګه په دقیقه توګه ${lang || "پښتو"} ژبې ته وژباړئ.`;
+          modeInstruction = ` یوازې د ورکړل شوي متن یا فایل ژباړه په دقیقه توګه ${targetLang} ژبې ته ولیکئ. هیڅ اضافه مقدمه یا تشریح مه زیاتوئ.`;
         } else if (mode === "write") {
           modeInstruction = " د لیکلو، مقالې، لیک یا شعر په ښکلې او منظمې بڼې ځواب ورکړئ.";
         } else if (mode === "image") {
@@ -1146,7 +1147,9 @@ export default {
           modeInstruction = " پوښتنې ته دقیق، روښانه او لنډ یا مفصل معلومات ورکړئ.";
         }
 
-        const systemPrompt = `تاسو د توراب عرفان (Turab Erfan AI) هوښیار مرستیال یاست. ځوابونه واضح، ګټور او په ${lang || "پښتو"} ژبه ورکړئ.${modeInstruction}`;
+        const systemPrompt = mode === "translate"
+          ? `تاسو یو مسلکي ژباړن یاست. متن په دقیقه او طبیعي توګه ${targetLang} ژبې ته وژباړئ.${modeInstruction}`
+          : `تاسو د توراب عرفان (Turab Erfan AI) هوښیار مرستیال یاست. ځوابونه واضح، ګټور او په ${targetLang} ژبه ورکړئ.${modeInstruction}`;
 
         const imageData = imageBase64 && imageMimeType ? { base64: imageBase64, mimeType: imageMimeType } : null;
         const aiResult = await generateReplyWithFallback(String(message), systemPrompt, env, imageData);
@@ -1168,4 +1171,4 @@ export default {
       headers: { "Content-Type": "text/html; charset=utf-8" }
     });
   }
-};
+}; 
