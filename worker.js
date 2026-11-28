@@ -1256,6 +1256,22 @@ export default {
       });
     }
 
+    if (url.pathname === "/.well-known/assetlinks.json") {
+      return new Response(JSON.stringify([
+        {
+          relation: ["delegate_permission/common.handle_all_urls"],
+          target: {
+            namespace: "android_app",
+            package_name: "dev.workers.turabirfan10.turab_ai.twa",
+            sha256_cert_fingerprints: ["56:6E:7A:58:94:D2:E8:7E:B6:AC:3F:DB:1D:9A:56:FF:A8:54:A3:29:A5:79:78:71:DF:05:8F:CE:EF:DC:21:6D"]
+          }
+        }
+      ]), {
+        status: 200,
+        headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300" }
+      });
+    }
+
     if (url.pathname === "/manifest.webmanifest" || url.pathname === "/manifest.json") {
       return new Response(MANIFEST_JSON, {
         status: 200,
@@ -1380,4 +1396,4 @@ export default {
       }
     });
   }
-};
+}; 
