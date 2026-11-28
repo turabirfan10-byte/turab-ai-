@@ -393,9 +393,50 @@ const CHAT_HTML = `<!DOCTYPE html>
       font-weight: bold;
       cursor: pointer;
     }
+
+    /* Instant Brand Splash Overlay during load */
+    #brandSplash {
+      position: fixed;
+      inset: 0;
+      background: #0f172a;
+      color: #f8fafc;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      transition: opacity 0.2s ease;
+    }
+    #brandSplash.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #brandSplash .orb {
+      width: 124px;
+      height: 124px;
+      margin-bottom: 18px;
+    }
+    #brandSplash .brand-name {
+      color: #60a5fa;
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+    #brandSplash .welcome-sub {
+      color: #cbd5e1;
+      max-width: 340px;
+      margin-bottom: 0;
+    }
   </style>
 </head>
 <body>
+  <div id="brandSplash">
+    <div class="orb"></div>
+    <div class="brand-name">Turab Erfan</div>
+    <div class="welcome-sub">له محترم ښاغلي انجنیر توراب عرفان سره خبرې وکړئ. لاندې یو مثال وټاکئ یا خپله پوښتنه ولیکئ.</div>
+  </div>
+
   <header>
     <div class="header-info">
       <div id="pageTitle" class="header-title">چټ</div>
@@ -463,6 +504,7 @@ const CHAT_HTML = `<!DOCTYPE html>
   <script>
     const STORAGE_KEY = "turab_erfan_ai_saved_histories_v1";
     const THEME_KEY = "turab_erfan_ai_theme_v1";
+    const OFFLINE_CACHE_NAME = "turab-erfan-ai-offline-v1";
 
     const MODES = {
       chat: {
@@ -535,6 +577,15 @@ const CHAT_HTML = `<!DOCTYPE html>
     let recognition = null;
     let startTouchY = 0;
 
+    function hideSplashSoon() {
+      const sp = document.getElementById("brandSplash");
+      if (!sp) return;
+      setTimeout(() => {
+        sp.classList.add("hide");
+        setTimeout(() => sp.remove(), 220);
+      }, 280);
+    }
+
     function loadSavedHistories() {
       const empty = { chat: [], translate: [], write: [], image: [], qa: [] };
       try {
@@ -581,7 +632,13 @@ const CHAT_HTML = `<!DOCTYPE html>
     const callBtnEl = document.getElementById("callBtn");
 
     function refreshPageNow() {
-      window.location.reload();
+      if ("caches" in window) {
+        caches.keys().then((keys) => {
+          keys.forEach((k) => caches.delete(k));
+        }).finally(() => window.location.reload());
+      } else {
+        window.location.reload();
+      }
     }
 
     function scrollAllLinesToBottom() {
@@ -870,6 +927,15 @@ const CHAT_HTML = `<!DOCTYPE html>
       pendingFileSummary = "";
       renderAttachmentBar();
 
+      if (navigator.onLine === false) {
+        const offText = "تاسو اوس آفلاین (بې انټرنیټه) یاست؛ پخواني چټونه خوندي دي، خو د نوي AI ځواب لپاره انټرنیټ فعال کړئ.";
+        histories[currentMode].push({ text: offText, role: "bot" });
+        saveHistories();
+        chatEl.appendChild(createBubble(offText, "bot"));
+        scrollAllLinesToBottom();
+        return;
+      }
+
       const loadingBubble = createBubble("ځواب چمتو کېږي...", "bot");
       chatEl.appendChild(loadingBubble);
       scrollAllLinesToBottom();
@@ -901,7 +967,9 @@ const CHAT_HTML = `<!DOCTYPE html>
         }
       } catch (err) {
         loadingBubble.remove();
-        const errText = "❌ له سرور سره اړیکه پرې شوه.";
+        const errText = navigator.onLine === false
+          ? "تاسو آفلاین یاست؛ پخواني چټونه شته او د نوي ځواب لپاره انټرنیټ وګورئ."
+          : "❌ له سرور سره اړیکه پرې شوه.";
         histories[currentMode].push({ text: errText, role: "bot" });
         saveHistories();
         chatEl.appendChild(createBubble(errText, "bot"));
@@ -922,10 +990,49 @@ const CHAT_HTML = `<!DOCTYPE html>
       }
     } catch (_) {}
 
+    if ("caches" in window) {
+      caches.open(OFFLINE_CACHE_NAME).then((cache) => {
+        cache.put(window.location.href, new Response(document.documentElement.outerHTML, {
+          headers: { "Content-Type": "text/html; charset=utf-8" }
+        })).catch(() => {});
+      }).catch(() => {});
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+
     renderModeView();
+    hideSplashSoon();
   </script>
 </body>
 </html>`;
+
+const SW_JS = `const CACHE_NAME = "turab-erfan-ai-sw-v1";
+self.addEventListener("install", (event) => {
+  self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(["/"]).catch(() => {}))
+  );
+});
+self.addEventListener("activate", (event) => {
+  event.waitUntil(self.clients.claim());
+});
+self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      const networkFetch = fetch(event.request).then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(event.request, copy)).catch(() => {});
+        }
+        return res;
+      }).catch(() => cached);
+      return cached || networkFetch;
+    })
+  );
+});`;
 
 async function generateReplyWithFallback(prompt, systemInstruction, env, imageData = null) {
   const errors = [];
@@ -1058,6 +1165,16 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    if (url.pathname === "/sw.js") {
+      return new Response(SW_JS, {
+        status: 200,
+        headers: {
+          "Content-Type": "application/javascript; charset=utf-8",
+          "Service-Worker-Allowed": "/"
+        }
+      });
+    }
+
     // WhatsApp Cloud API Webhook verification & message handler
     if (url.pathname === "/webhook") {
       if (request.method === "GET") {
@@ -1171,4 +1288,4 @@ export default {
       headers: { "Content-Type": "text/html; charset=utf-8" }
     });
   }
-}; 
+};
