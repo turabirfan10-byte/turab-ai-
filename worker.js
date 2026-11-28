@@ -631,6 +631,10 @@ const CHAT_HTML = `<!DOCTYPE html>
     const callBtnEl = document.getElementById("callBtn");
 
     function refreshPageNow() {
+      if (navigator.onLine === false) {
+        window.location.reload();
+        return;
+      }
       if ("caches" in window) {
         caches.keys().then((keys) => {
           keys.forEach((k) => caches.delete(k));
@@ -1012,29 +1016,48 @@ const CHAT_HTML = `<!DOCTYPE html>
 </body>
 </html>`;
 
-const SW_JS = `const CACHE_NAME = "turab-erfan-ai-sw-v1";
+const SW_JS = `const CACHE_NAME = "turab-erfan-ai-sw-v2";
 self.addEventListener("install", (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(["/"]).catch(() => {}))
+    caches.open(CACHE_NAME).then((cache) =>
+      fetch("/", { cache: "reload" }).then((res) => { if (res && res.ok) return cache.put("/", res); })
+    ).catch(() => {})
   );
 });
 self.addEventListener("activate", (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
 });
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const networkFetch = fetch(event.request).then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(event.request, copy)).catch(() => {});
-        }
+  const req = event.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.indexOf("/api/") === 0 || url.pathname === "/sw.js" || url.pathname === "/webhook") return;
+
+  if (req.mode === "navigate") {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match("/");
+      const update = fetch(req).then((res) => {
+        if (res && res.ok) cache.put("/", res.clone());
         return res;
-      }).catch(() => cached);
-      return cached || networkFetch;
-    })
+      });
+      if (cached) {
+        event.waitUntil(update.catch(() => {}));
+        return cached;
+      }
+      try { return await update; }
+      catch (e) { return new Response("Offline", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } }); }
+    })());
+    return;
+  }
+  event.respondWith(
+    caches.match(req).then((cached) => cached || fetch(req).catch(() => cached))
   );
 });`;
 
@@ -1174,7 +1197,8 @@ export default {
         status: 200,
         headers: {
           "Content-Type": "application/javascript; charset=utf-8",
-          "Service-Worker-Allowed": "/"
+          "Service-Worker-Allowed": "/",
+          "Cache-Control": "no-cache"
         }
       });
     }
@@ -1288,7 +1312,10 @@ export default {
 
     return new Response(CHAT_HTML, {
       status: 200,
-      headers: { "Content-Type": "text/html; charset=utf-8" }
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      }
     });
   }
 }; 
